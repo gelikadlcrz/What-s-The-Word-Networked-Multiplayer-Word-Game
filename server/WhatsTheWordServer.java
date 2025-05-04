@@ -17,7 +17,7 @@ public class WhatsTheWordServer {
             WhatsTheWordServant whatsTheWordServant = new WhatsTheWordServant();
 
             org.omg.CORBA.Object ref = rootPoa.servant_to_reference(whatsTheWordServant);
-            // WhatsTheWord href = WhatsTheWordHelper.narrow(ref); // to be used later for compiling
+            // WhatsTheWord href = WhatsTheWordHelper.narrow(ref); // for later compiling
 
             org.omg.CORBA.Object objRef = orb.resolve_initial_references("WhatsTheWordService");
 
@@ -25,7 +25,7 @@ public class WhatsTheWordServer {
 
             String name = "WhatsTheWord";
             NameComponent path[] = namingContextRef.to_name(name);
-            namingContextRef.rebind(path, href);
+            // namingContextRef.rebind(path, href); // for later compiling
 
             System.out.println("What's The Word game server initialized...");
 
