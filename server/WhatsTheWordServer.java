@@ -16,7 +16,7 @@ public class WhatsTheWordServer {
 
             WhatsTheWordServant whatsTheWordServant = new WhatsTheWordServant();
 
-            org.omg.CORBA.Object ref = rootPoa.servant_to_reference(whatsTheWordServant);
+            //org.omg.CORBA.Object ref = rootPoa.servant_to_reference(whatsTheWordServant);
             // WhatsTheWord href = WhatsTheWordHelper.narrow(ref); // for later compiling
 
             org.omg.CORBA.Object objRef = orb.resolve_initial_references("WhatsTheWordService");
