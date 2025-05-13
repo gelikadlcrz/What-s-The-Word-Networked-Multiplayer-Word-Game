@@ -1,0 +1,75 @@
+module common {
+
+    module model {
+
+        struct Player {
+            long player_id;
+            string username;
+            string password;
+            long totalWinCount;
+        }
+
+        struct Admin {
+            long admin_id
+            string username;
+            string password;
+        }
+
+        struct Game {
+            long game_id;
+            string word;
+            sequence<Player> players;
+            long gameDuration;
+            long waitingDuration;
+            Player gameWinner;
+        }
+
+    }
+
+    module services {
+
+        interface MessageCallback {
+            // broadcast to clients or players?
+        }
+
+        interface GameService {
+            // get word then send to players (a word can be only used in one game)
+            // send game time duration to player
+            // NOTE: for game lobby waiting time, just make use of the GameLobbyTimeoutException
+        }
+
+        interface PlayerService {
+            // login
+            // join game
+            // view leaderboard (top 5)
+        }
+
+        interface AdminService {
+            // login
+            // create new player
+            // read player details
+            // update player details (change username or password)
+            // delete player
+            // modify game waiting duration (10 seconds default)
+            // modify game round duration (30 seconds default)
+        }
+
+    }
+
+    module exception {
+
+        exception UserLoginException {
+            string message;
+        }
+
+        exception InvalidInputException {
+            string message;
+        }
+
+        exception GameLobbyTimeoutException {
+            string message;
+        }
+
+    }
+
+}
