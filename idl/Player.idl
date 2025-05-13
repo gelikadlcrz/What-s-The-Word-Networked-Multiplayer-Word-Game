@@ -1,0 +1,16 @@
+module corba {
+
+  struct Player {
+    string username;
+    long wins;
+    long rank;
+  };
+
+  typedef sequence<Player> PlayerList;
+
+  interface Ranking {
+    PlayerList getTopPlayers();
+  };
+
+};
+
