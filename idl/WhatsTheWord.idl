@@ -22,47 +22,164 @@ module common {
             long gameDuration;
             long waitingDuration;
             Player gameWinner;
+            GameStatus status;
+            sequence<GuessResult> guessHistory;
         }
+
+        struct GameRound {
+            long roundNumber;
+            string word;
+            sequence<GuessResult> guesses;
+            long startTime;
+            long endTime;
+            Player roundWinner;
+        }
+
+        enum GameStatus {
+            WAITING,
+            IN_PROGRESS,
+            COMPLETED
+        }
+
+        struct GuessResult {
+            Player player;
+            string guess;
+            boolean isCorrect;
+            long timestamp;
+        }
+
+        struct WordHistory {
+            sequence<string> usedWords;
+        };
 
     }
 
     module services {
 
-        interface MessageCallback {
-            // broadcast to clients or players?
+        // Callback methods to notify clients of various game events
+        interface GameCallback {
+            void onGameStart(in model::Game game);
+            void onGameEnd(in model::Game game, in model::Player winner);
+            void onPlayerJoined(in model::Player player);
+            void onPlayerLeft(in model::Player player);
+            void onPlayerGuess(in model::GuessResult guessResult);
+            void onTimerUpdate(in long remainingTime);
+            void onRoundStart(in long roundNumber, in long gameDuration);
+            void onHintReveal(in string hint);
+            void onGuessResult(in model::GuessResult result, in string currentWordState);
         }
 
+        /* get word then send to players (a word can be only used in one game)
+         send game time duration to player
+         NOTE: for game lobby waiting time, just make use of the GameLobbyTimeoutException */
         interface GameService {
-            // get word then send to players (a word can be only used in one game)
-            // send game time duration to player
-            // NOTE: for game lobby waiting time, just make use of the GameLobbyTimeoutException
+            // Start a new game
+            model::Game createGame() raises (exception::ServiceException);
+
+            // Join an existing game
+            boolean joinGame(in long gameId, in model::Player player, in GameCallback callback)
+                raises (exception::ServiceException, exception::GameLobbyTimeoutException);
+
+            // Leave a game
+            boolean leaveGame(in long gameId, in model::Player player)
+                raises (exception::ServiceException);
+
+            // Make a guess for the word
+            model::GuessResult guessWord(in long gameId, in model::Player player, in string guess)
+                raises (exception::ServiceException);
+
+            // Get active games
+            sequence<model::Game> getActiveGames() raises (exception::ServiceException);
+
+            // Start a new round in an existing game
+            boolean startNewRound(in long gameId) raises (exception::ServiceException);
+
+            // Fetch a new word for a round
+            string getNewWord(in long gameId) raises (exception::ServiceException);
+
+            // Register callback for receiving game events
+            void registerCallback(in GameCallback callback);
+
+            // Unregister callback
+            void unregisterCallback(in GameCallback callback);
         }
 
+        /* login
+        join game
+        view leaderboard (top 5) */
         interface PlayerService {
-            // login
-            // join game
-            // view leaderboard (top 5)
+            // Login player
+            model::Player login(in string username, in string password, in GameCallback callback)
+                raises (exception::ServiceException);
+
+            // Logout player
+            boolean logout(in model::Player player)
+                raises (exception::ServiceException);
+
+            // Join game
+            boolean joinGame(in long gameId)
+                raises (exception::ServiceException);
+
+            // View leaderboard (top players)
+            sequence<model::Player> getLeaderboard(in long topN) raises (exception::ServiceException);
+
+            boolean isPlayerLoggedIn(in string username) raises (exception::ServiceException);
         }
 
+        /* // login
+        // create new player
+        // read player details
+        // update player details (change username or password)
+        // delete player
+        // modify game waiting duration (10 seconds default)
+        // modify game round duration (30 seconds default) */
         interface AdminService {
-            // login
-            // create new player
-            // read player details
-            // update player details (change username or password)
-            // delete player
-            // modify game waiting duration (10 seconds default)
-            // modify game round duration (30 seconds default)
+            // Login admin
+            model::Admin login(in string username, in string password)
+                raises (exception::ServiceException);
+
+            // Create new player
+            model::Player createPlayer(in string username, in string password)
+                raises (exception::ServiceException);
+
+            // Read player details
+            model::Player getPlayerDetails(in long playerId)
+                raises (exception::ServiceException);
+
+            // Update player details (change username or password)
+            boolean updatePlayerDetails(in long playerId, in string username, in string password)
+                raises (exception::ServiceException);
+
+            // Delete player
+            boolean deletePlayer(in long playerId)
+                raises (exception::ServiceException);
+
+            // Search player
+            sequence<model::Player> searchPlayers(in string searchTerm) raises (exception::ServiceException);
+
+            // Modify game waiting duration (10 seconds default)
+            boolean setGameWaitingDuration(in long durationInSeconds)
+                raises (exception::ServiceException);
+
+            // Modify game round duration (30 seconds default)
+            boolean setGameRoundDuration(in long durationInSeconds)
+                raises (exception::ServiceException);
+
+            // Get all registered players
+            sequence<model::Player> getAllPlayers() raises (exception::ServiceException);
+
+            // Get game statistics
+            sequence<model::Game> getGameHistory() raises (exception::ServiceException);
+
+            // View used words history
+            model::WordHistory getUsedWords() raises (exception::ServiceException);
         }
 
     }
 
     module exception {
 
-        exception UserLoginException {
-            string message;
-        }
-
-        exception InvalidInputException {
+        exception ServiceException {
             string message;
         }
 
