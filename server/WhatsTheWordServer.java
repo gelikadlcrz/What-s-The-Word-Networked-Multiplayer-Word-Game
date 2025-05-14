@@ -1,3 +1,9 @@
+import common.services.admin.AdminService;
+import common.services.admin.AdminServiceHelper;
+import common.services.game.GameService;
+import common.services.game.GameServiceHelper;
+import common.services.player.PlayerService;
+import common.services.player.PlayerServiceHelper;
 import org.omg.CORBA.ORB;
 import org.omg.CosNaming.NameComponent;
 import org.omg.CosNaming.NamingContextExt;
@@ -5,45 +11,62 @@ import org.omg.CosNaming.NamingContextExtHelper;
 import org.omg.PortableServer.POA;
 import org.omg.PortableServer.POAHelper;
 
+// Helper classes
+import servant.AdminServiceServant;
+import servant.GameServiceServant;
+import servant.PlayerServiceServant;
+
+// orbd -ORBInitialPort 1050
+// java WhatsTheWordServer -ORBInitialPort 1050 -ORBInitialHost localhost
 public class WhatsTheWordServer {
 
     public static void main(String[] args) {
         try {
+            // create and initialize the ORB
             ORB orb = ORB.init(args, null);
 
+            // get reference to rootpoa & activate the POAManager
             POA rootPoa = POAHelper.narrow(orb.resolve_initial_references("RootPOA"));
             rootPoa.the_POAManager().activate();
 
-            WhatsTheWordImpl whatsTheWordImpl = new WhatsTheWordImpl();
-            PlayerServiceImpl playerServiceImpl = new PlayerService();
-            AdminServiceImpl adminServiceImpl = new AdminService();
+            // create servant service implementations and register it with the ORB
+            GameServiceServant gameServiceImpl = new GameServiceServant();
+            PlayerServiceServant playerServiceImpl = new PlayerServiceServant();
+            AdminServiceServant adminServiceImpl = new AdminServiceServant();
 
-            org.omg.CORBA.Object whatsTheWordRef = rootPoa.servant_to_reference(whatsTheWordImpl);
+            // get object reference from the servant (implementation classes)
+            org.omg.CORBA.Object gameServiceRef = rootPoa.servant_to_reference(gameServiceImpl);
             org.omg.CORBA.Object playerServiceRef = rootPoa.servant_to_reference(playerServiceImpl);
             org.omg.CORBA.Object adminServiceRef = rootPoa.servant_to_reference(adminServiceImpl);
 
-            WhatsTheWord whatsTheWordHref = WhatsTheWordHelper.narrow(whatsTheWordRef);
+            // narrow references to proper service references
+            GameService gameServiceHref = GameServiceHelper.narrow(gameServiceRef);
             PlayerService playerServiceHref = PlayerServiceHelper.narrow(playerServiceRef);
             AdminService adminServiceHref = AdminServiceHelper.narrow(adminServiceRef);
 
+            // get the root naming context
             org.omg.CORBA.Object objRef = orb.resolve_initial_references("NameService");
 
+            // Use NamingContextExt which is part of the Interoperable Naming Service (INS) specification.
             NamingContextExt namingContextRef = NamingContextExtHelper.narrow(objRef);
 
-            String gameName = "WhatsTheWord";
+            // bind the Object Reference in Naming
+            String gameServiceName = "GameService";
+            NameComponent gameServicePath[] = namingContextRef.to_name(gameServiceName);
+            namingContextRef.rebind(gameServicePath, gameServiceHref);
+
             String playerServiceName = "PlayerService";
-            String adminServiceName = "AdminService";
-
-            NameComponent gamePath[] = namingContextRef.to_name(gameName);
             NameComponent playerServicePath[] = namingContextRef.to_name(playerServiceName);
-            NameComponent adminServicePath[] = namingContextRef.to_name(adminServiceName);
-
-            namingContextRef.rebind(gamePath, whatsTheWordHref); // for later compiling
             namingContextRef.rebind(playerServicePath, playerServiceHref);
+
+            String adminServiceName = "AdminService";
+            NameComponent adminServicePath[] = namingContextRef.to_name(adminServiceName);
             namingContextRef.rebind(adminServicePath, adminServiceHref);
 
             System.out.println("What's The Word game server initialized...");
+            System.out.println("Registering services: GameService, PlayerService, AdminService");
 
+            // wait for invocations from clients
             orb.run();
         } catch (Exception e) {
             e.printStackTrace();

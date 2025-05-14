@@ -1,5 +1,10 @@
+/**
+ * Initialize CORBA ORB before launching landing page
+ */
 public class WhatsTheWordApplication {
 
-    // insert run and main methods here that will launch the UserHomepageView for separation of concerns
+    // initializeOrb()
+
+    // javafx start() method?
 
 }
