@@ -110,7 +110,7 @@ module common {
                 model::game::Game createGame();
 
                 // Join an existing game
-                boolean joinGame(in long gameId, in common::model::player::Player player, in GameCallback callback)
+                boolean addPlayerToGame(in long gameId, in common::model::player::Player player, in GameCallback callback)
                     raises (exceptions::GameLobbyTimeoutException);
 
                 // Leave a game

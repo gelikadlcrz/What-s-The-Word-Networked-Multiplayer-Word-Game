@@ -16,7 +16,7 @@ public class GameServiceServant extends GameServicePOA {
     }
 
     @Override
-    public boolean joinGame(int gameId, Player player, GameCallback callback) throws GameLobbyTimeoutException {
+    public boolean addPlayerToGame(int gameId, Player player, GameCallback callback) throws GameLobbyTimeoutException {
         return false;
     }
 

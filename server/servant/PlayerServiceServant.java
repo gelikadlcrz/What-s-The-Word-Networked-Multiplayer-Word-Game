@@ -23,6 +23,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
         return false;
     }
 
+
     @Override
     public Player[] getLeaderboard(int topN) {
         return new Player[0];

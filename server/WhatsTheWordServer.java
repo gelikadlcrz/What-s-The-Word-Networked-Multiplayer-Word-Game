@@ -16,8 +16,7 @@ import servant.AdminServiceServant;
 import servant.GameServiceServant;
 import servant.PlayerServiceServant;
 
-// orbd -ORBInitialPort 1050
-// java WhatsTheWordServer -ORBInitialPort 1050 -ORBInitialHost localhost
+// orbd -ORBInitialPort 900 -ORBInitialHost localhost
 public class WhatsTheWordServer {
 
     public static void main(String[] args) {
