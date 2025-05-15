@@ -38,7 +38,6 @@ public class WhatsTheWordApplication extends Application {
     private GameService gameService;
     private PlayerService playerService;
     private AdminService adminService;
-    private Thread orbThread;
 
     public static void main(String[] args) {
         launch(args);
@@ -57,7 +56,6 @@ public class WhatsTheWordApplication extends Application {
     }
 
     public void initializeORB() throws InvalidName, AdapterInactive, WrongPolicy, ServantNotActive {
-        // Set ORB properties - use the same port as the server
         Properties props = new Properties();
         props.put("org.omg.CORBA.ORBInitialPort", "900");
         props.put("org.omg.CORBA.ORBInitialHost", "localhost");
@@ -74,9 +72,9 @@ public class WhatsTheWordApplication extends Application {
         org.omg.CORBA.Object callbackRef = rootPOA.servant_to_reference(callbackServant);
         gameCallback = GameCallbackHelper.narrow(callbackRef);
 
-        // Start ORB in a separate thread
-        orbThread = new Thread(() -> orb.run());
-        orbThread.setDaemon(true); // Set as daemon so it doesn't prevent JVM shutdown
+        // recommended for javafx implementation
+        Thread orbThread = new Thread(() -> orb.run());
+        orbThread.setDaemon(true);
         orbThread.start();
     }
 

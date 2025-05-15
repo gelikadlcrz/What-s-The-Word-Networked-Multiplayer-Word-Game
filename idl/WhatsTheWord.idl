@@ -1,20 +1,16 @@
 module common {
 
     module model {
-
         module player {
-
             struct Player {
                 long player_id;
                 string username;
                 string password;
                 long totalWinCount;
             };
-
         };
 
         module game {
-
             enum GameStatus {
                 WAITING,
                 IN_PROGRESS,
@@ -51,23 +47,18 @@ module common {
             struct WordHistory {
                 sequence<string> usedWords;
             };
-
         };
 
         module admin {
-
             struct Admin {
                 long admin_id;
                 string username;
                 string password;
             };
-
         };
-
     };
 
     module exceptions {
-
         exception InvalidInputException {
             string message;
         };
@@ -79,11 +70,9 @@ module common {
         exception IsLoggedInException {
             string message;
         };
-
     };
 
     module services {
-        // Type definitions for sequences
         typedef sequence<common::model::game::Game> GameSequence;
         typedef sequence<common::model::player::Player> PlayerSequence;
 
