@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerLogInController">
+<AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerLogInController">
     <children>
         <VBox alignment="TOP_CENTER" layoutX="194.0" layoutY="50.0" prefHeight="400.0" prefWidth="239.0" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="194.0" AnchorPane.rightAnchor="193.0" AnchorPane.topAnchor="50.0">
             <children>
@@ -15,13 +15,13 @@
                         <Image url="@../../assets/splashLogoImage.png" />
                     </image>
                 </ImageView>
-                <TextField prefHeight="25.0" prefWidth="175.0" promptText="Input username here" />
-                <TextField prefHeight="25.0" prefWidth="175.0" promptText="Input password here">
+                <TextField fx:id="usernameField" prefHeight="25.0" prefWidth="175.0" promptText="Input username here" />
+                <PasswordField fx:id="passwordField" prefWidth="175.0" promptText="Input password here">
                     <VBox.margin>
                         <Insets top="20.0" />
                     </VBox.margin>
-                </TextField>
-                <Button fx:id="toHomepageButton" text="Login" wrapText="true">
+                </PasswordField>
+                <Button fx:id="loginButton" text="Login" wrapText="true" onAction="#handleLogin">
                     <VBox.margin>
                         <Insets top="25.0" />
                     </VBox.margin>

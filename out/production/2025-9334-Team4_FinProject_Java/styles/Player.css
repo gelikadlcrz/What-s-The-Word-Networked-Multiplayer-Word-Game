@@ -1,10 +1,15 @@
+.root{
+  -fx-background-image: url("/assets/background-img.png");
+  -fx-background-size: cover;
+}
+
 @font-face {
     font-family: Poppins Black;
-    src: url('/assets/fonts/Poppins-Black.ttf');
+    src: url('/../assets/fonts/Poppins-Black.ttf');
 }
 @font-face {
     font-family: Poppins Bold;
-    src: url('/assets/fonts/Poppins-Bold.ttf');
+    src: url('/../assets/fonts/Poppins-Bold.ttf');
 }
 }@font-face {
      font-family: Poppins Medium;
@@ -22,10 +27,7 @@
       font-family: Borel Regular;
       src: url('/assets/fonts/Borel-Regular.ttf');
 }
-.root{
-  -fx-background-image: url("/assets/background-img.png");
-  -fx-background-size: cover;
-}
+
 #usernameHomeLabel{
     -fx-font-size: 20px;
     -fx-font-family: "Poppins Bold";

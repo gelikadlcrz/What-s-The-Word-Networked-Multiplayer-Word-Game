@@ -1,3 +1,5 @@
+package application;
+
 import callback.GameCallbackImpl;
 import common.services.admin.AdminService;
 import common.services.admin.AdminServiceHelper;
@@ -9,6 +11,9 @@ import common.services.player.PlayerService;
 import common.services.player.PlayerServiceHelper;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.omg.CORBA.ORB;
 import org.omg.CORBA.ORBPackage.InvalidName;
@@ -22,14 +27,10 @@ import org.omg.PortableServer.POAHelper;
 import org.omg.PortableServer.POAManagerPackage.AdapterInactive;
 import org.omg.PortableServer.POAPackage.ServantNotActive;
 import org.omg.PortableServer.POAPackage.WrongPolicy;
+import player.controller.PlayerLogInController;
 
 import java.util.Properties;
 
-import static javafx.application.Application.launch;
-
-/**
- * Initialize CORBA ORB before launching landing page
- */
 public class WhatsTheWordApplication extends Application {
 
     private ORB orb;
@@ -49,8 +50,7 @@ public class WhatsTheWordApplication extends Application {
             initializeORB();
             lookupServices();
         } catch (Exception e) {
-            System.err.println("Error during ORB initialization:");
-            e.printStackTrace();
+            System.err.println("Error during ORB initialization:" + e.getMessage());
             Platform.exit();
         }
     }
@@ -72,7 +72,7 @@ public class WhatsTheWordApplication extends Application {
         org.omg.CORBA.Object callbackRef = rootPOA.servant_to_reference(callbackServant);
         gameCallback = GameCallbackHelper.narrow(callbackRef);
 
-        // recommended for javafx implementation
+        // recommended for javafx implementation?
         Thread orbThread = new Thread(() -> orb.run());
         orbThread.setDaemon(true);
         orbThread.start();
@@ -98,18 +98,25 @@ public class WhatsTheWordApplication extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        // Launch login?
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
+        Parent root = loader.load();
+
+        PlayerLogInController controller = loader.getController();
+        controller.setApplication(this);
+
+        Scene scene = new Scene(root);
+        scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
+        stage.setTitle("What's The Word?");
+        stage.setResizable(false);
+        stage.setMinWidth(900);
+        stage.setMinHeight(600);
+        stage.setScene(scene);
+        stage.show();
     }
 
     // Getters for services since lookup is initialized on this class
     // para mga eto gagamitin as long as kasama itong application class na constructor sa controllers
-    /*
-    * ex:
-    * public Player________Controller (WhatsTehWordApplication application) {
-    *   this.application = application;
-    *   this.gameService (or kung ano mang service gagamitin) = app.getEitherOfTheServicesBelow
-    * }
-    * */
+    // REFER TO PlayerLoginController
     public GameService getGameService() {
         return gameService;
     }

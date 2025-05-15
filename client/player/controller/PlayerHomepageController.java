@@ -1,5 +1,10 @@
 package player.controller;
 
+import application.WhatsTheWordApplication;
+import common.model.player.Player;
+import common.services.game.GameCallback;
+import common.services.game.GameService;
+import common.services.player.PlayerService;
 import javafx.animation.TranslateTransition;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -17,6 +22,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
+import java.util.Objects;
 
 public class PlayerHomepageController {
 
@@ -31,23 +37,61 @@ public class PlayerHomepageController {
     @FXML private ImageView settingButton;
 
     @FXML private Label usernameHomeLabel;
+    @FXML private Label helloLabel; // Added from FXML
+
+    // Services and data
+    private WhatsTheWordApplication application;
+    private PlayerService playerService;
+    private GameService gameService;
+    private GameCallback gameCallback;
+    private Player currentPlayer;
 
     private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
 
+    @FXML
     public void initialize() {
         dropShadow.setRadius(0);
         setupButtons();
     }
 
+    public void initData(WhatsTheWordApplication application, Player player) {
+        if (application == null || player == null) {
+            throw new IllegalArgumentException("Application and player cannot be null");
+        }
+
+        this.application = application;
+        this.playerService = application.getPlayerService();
+        this.gameService = application.getGameService();
+        this.gameCallback = application.getGameCallback();
+        this.currentPlayer = player;
+
+        updateUI();
+    }
+
+    private void updateUI() {
+
+        if (usernameHomeLabel != null) {
+            usernameHomeLabel.setText(currentPlayer.username);
+        } else {
+            System.err.println("Username is null.");
+        }
+
+        if (helloLabel != null) {
+            helloLabel.setText("Hello, " + currentPlayer.username + "!");
+        }
+    }
+
     private void setupButtons() {
+
         // Join Game button
         setupButtonAnimation(joinGameButton);
+        joinGameButton.setOnMouseClicked(event -> handleJoinGame());
 
-        // Top 5 Users button
+        // Top Users button
         setupButtonAnimation(topUsersButton);
         topUsersButton.setOnMouseClicked(event -> {
             try {
-                Node rankingContent = FXMLLoader.load(getClass().getResource("/fxml/player/PlayerRanking.fxml"));
+                Node rankingContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerRanking.fxml")));
                 mainPane.getChildren().clear();
                 mainPane.getChildren().add(rankingContent);
             } catch (IOException e) {
@@ -55,35 +99,45 @@ public class PlayerHomepageController {
             }
         });
 
-        //PROFILE Button
+        // Profile Button
         setupButtonAnimation(profileButton);
         profileButton.setOnMouseClicked(event -> {
             try {
-                Node rankingContent = FXMLLoader.load(getClass().getResource("/fxml/player/PlayerProfile.fxml"));
+                Node profileContent = FXMLLoader.load(getClass().getResource("/fxml/player/PlayerProfile.fxml"));
                 mainPane.getChildren().clear();
-                mainPane.getChildren().add(rankingContent);
+                mainPane.getChildren().add(profileContent);
             } catch (IOException e) {
                 e.printStackTrace();
             }
         });
 
+        // Settings Button
         setupButtonAnimation(settingButton);
         settingButton.setOnMouseClicked(event -> {
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
-                Scene scene = new Scene(loader.load());
-                Stage newStage = new Stage();
-                newStage.setTitle("Admin Dashboard");
-                newStage.setScene(scene);
-                newStage.show();
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerSettings.fxml"));
+                Parent root = loader.load();
+                Stage stage = new Stage();
+                stage.setScene(new Scene(root));
+                stage.setTitle("Player Settings");
+                stage.show();
             } catch (Exception e) {
                 e.printStackTrace();
             }
         });
     }
 
+    private void handleJoinGame() {
+        try {
+            Node gameContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerGame.fxml")));
+            mainPane.getChildren().clear();
+            mainPane.getChildren().add(gameContent);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     private void setupButtonAnimation(ImageView button) {
-        if (button == null) return;
 
         TranslateTransition hoverTransition = new TranslateTransition(Duration.millis(100), button);
         hoverTransition.setToY(-1);
