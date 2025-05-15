@@ -6,12 +6,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
@@ -66,6 +68,18 @@ public class PlayerHomepageController {
         });
 
         setupButtonAnimation(settingButton);
+        settingButton.setOnMouseClicked(event -> {
+            try {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
+                Scene scene = new Scene(loader.load());
+                Stage newStage = new Stage();
+                newStage.setTitle("Admin Dashboard");
+                newStage.setScene(scene);
+                newStage.show();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     private void setupButtonAnimation(ImageView button) {
