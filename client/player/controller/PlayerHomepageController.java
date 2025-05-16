@@ -68,8 +68,9 @@ public class PlayerHomepageController {
         updateUI();
     }
 
+    // TODO When coming from a different view (not directly from login -> player homepage,
+    //  usernameHomeLabel and helloLabel doesn't get updated (ex. Homepage -> Leaderboard -> Back to Homepage)
     private void updateUI() {
-
         if (usernameHomeLabel != null) {
             usernameHomeLabel.setText(currentPlayer.username);
         } else {
@@ -115,7 +116,8 @@ public class PlayerHomepageController {
         setupButtonAnimation(settingButton);
         settingButton.setOnMouseClicked(event -> {
             try {
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerSettings.fxml"));
+                // TODO Create login view for admin authentication before going to AdminHomepageView
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
                 Parent root = loader.load();
                 Stage stage = new Stage();
                 stage.setScene(new Scene(root));

@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 
 
-<AnchorPane fx:id="rankPane" prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerRankingController">
+<AnchorPane fx:id="rankPane" prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerRankingController">
    <children>
       <FlowPane alignment="CENTER" layoutX="124.0" layoutY="120.0" prefHeight="360.0" prefWidth="653.0" style="-fx-background-color: #ffffff; -fx-border-width: 2; -fx-border-radius: 10; -fx-background-radius: 10;">
          <children>

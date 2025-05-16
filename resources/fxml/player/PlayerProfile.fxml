@@ -13,7 +13,7 @@
 <?import javafx.scene.text.Font?>
 
 
-<AnchorPane prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: transparent;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerProfileController">
+<AnchorPane prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: transparent;" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerProfileController">
    <children>
       <VBox alignment="CENTER" layoutX="250.0" layoutY="98.0" prefHeight="404.0" prefWidth="400.0" style="-fx-background-color: #ffffff; -fx-background-radius: 10;">
          <children>
