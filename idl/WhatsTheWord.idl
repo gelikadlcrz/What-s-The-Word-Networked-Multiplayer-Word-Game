@@ -123,6 +123,10 @@ module common {
 
                 // Unregister callback
                 void unregisterCallback(in GameCallback callback);
+
+                // TODO Recompile later to associate gameid per callbacks
+                // void registerCallback(in long gameId, in GameCallback callback);
+                // void unregisterCallback(in long gameId, in GameCallback callback);
             };
 
         };

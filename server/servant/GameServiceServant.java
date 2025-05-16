@@ -8,7 +8,13 @@ import common.model.player.Player;
 import common.services.game.GameCallback;
 import common.services.game.GameServicePOA;
 
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class GameServiceServant extends GameServicePOA {
+
+    private Map<Long, Set<GameCallback>> gameCallbacks = new ConcurrentHashMap<>();
 
     @Override
     public Game createGame() {
