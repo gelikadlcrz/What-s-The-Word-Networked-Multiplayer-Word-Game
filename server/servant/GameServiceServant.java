@@ -16,8 +16,16 @@ public class GameServiceServant extends GameServicePOA {
 
     private Map<Long, Set<GameCallback>> gameCallbacks = new ConcurrentHashMap<>();
 
+    /**
+     * Creates a new game if:
+     *  - A game is already ongoing
+     *  - A game lobby is already full
+     * @return
+     */
     @Override
     public Game createGame() {
+
+
         return null;
     }
 

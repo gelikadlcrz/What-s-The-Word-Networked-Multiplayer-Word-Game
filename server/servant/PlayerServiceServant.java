@@ -59,7 +59,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 playerCallbacks.put(username, callback);
             }
 
-            System.out.println("Login success");
+            System.out.println("\nPlayer " + username + " has logged in."); // log
             return returnPlayer;
 
         } catch (Exception e) {

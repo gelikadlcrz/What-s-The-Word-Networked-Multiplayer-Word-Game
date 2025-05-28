@@ -143,9 +143,8 @@ module common {
                 // Logout player
                 boolean logout(in common::model::player::Player player);
 
-                // Join game
-                boolean joinGame(in long gameId)
-                    raises (exceptions::GameLobbyTimeoutException);
+                // Join or create a new game
+                common::model::game::Game joinOrCreateGame(in common::model::player::Player player, in game::GameCallback callback) raises (exceptions::GameLobbyTimeoutException);
 
                 // View leaderboard (top players)
                 PlayerSequence getLeaderboard(in long topN);

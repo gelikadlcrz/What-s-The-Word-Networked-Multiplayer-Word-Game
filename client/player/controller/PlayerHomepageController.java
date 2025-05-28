@@ -18,6 +18,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -77,16 +78,14 @@ public class PlayerHomepageController {
             System.err.println("Username is null.");
         }
 
-        if (helloLabel != null) {
-            helloLabel.setText("Hello, " + currentPlayer.username + "!");
-        }
+        helloLabel.setFont(Font.loadFont("Borel", 18));
     }
 
     private void setupButtons() {
 
         // Join Game button
         setupButtonAnimation(joinGameButton);
-        joinGameButton.setOnMouseClicked(event -> handleJoinGame());
+        joinGameButton.setOnMouseClicked(event -> handleJoinGameButton());
 
         // Top Users button
         setupButtonAnimation(topUsersButton);
@@ -129,7 +128,12 @@ public class PlayerHomepageController {
         });
     }
 
-    private void handleJoinGame() {
+    /**
+     * When this button is pressed, either:
+     *  a. Join a game lobby
+     *  b. Create a new game lobby (if no game lobbies are found)
+     */
+    private void handleJoinGameButton() {
         try {
             Node gameContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerGame.fxml")));
             mainPane.getChildren().clear();
