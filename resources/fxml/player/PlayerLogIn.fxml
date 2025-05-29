@@ -1,35 +1,52 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.image.*?>
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Cursor?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
 
 <AnchorPane prefHeight="400.0" prefWidth="600.0" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerLogInController">
     <children>
-        <VBox alignment="TOP_CENTER" layoutX="194.0" layoutY="50.0" prefHeight="400.0" prefWidth="239.0" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="194.0" AnchorPane.rightAnchor="193.0" AnchorPane.topAnchor="50.0">
+        <VBox alignment="TOP_CENTER" layoutX="104.0" prefHeight="501.0" prefWidth="392.0" AnchorPane.bottomAnchor="-100.80000000000001" AnchorPane.leftAnchor="104.0" AnchorPane.rightAnchor="104.0" AnchorPane.topAnchor="0.0">
             <children>
-                <ImageView fitHeight="223.0" fitWidth="260.0" pickOnBounds="true" preserveRatio="true">
+                <ImageView fitHeight="317.0" fitWidth="342.0" pickOnBounds="true" preserveRatio="true">
                     <image>
                         <Image url="@../../assets/splashLogoImage.png" />
                     </image>
+               <VBox.margin>
+                  <Insets top="20.0" />
+               </VBox.margin>
                 </ImageView>
-                <TextField fx:id="usernameField" prefHeight="25.0" prefWidth="175.0" promptText="Input username here" />
-                <PasswordField fx:id="passwordField" prefWidth="175.0" promptText="Input password here">
+                <TextField fx:id="usernameField" maxWidth="-Infinity" prefHeight="25.0" prefWidth="250.0" promptText="Input username here">
+               <VBox.margin>
+                  <Insets top="-25.0" />
+               </VBox.margin></TextField>
+                <PasswordField fx:id="passwordField" maxWidth="-Infinity" prefWidth="250.0" promptText="Input password here">
                     <VBox.margin>
                         <Insets top="20.0" />
                     </VBox.margin>
                 </PasswordField>
-                <Button fx:id="loginButton" text="Login" wrapText="true" onAction="#handleLogin">
+                <Button fx:id="loginButton" onAction="#handleLogin" text="Login" wrapText="true">
                     <VBox.margin>
                         <Insets top="25.0" />
                     </VBox.margin>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
                 </Button>
-            <Text fx:id="toAdminLoginButton" accessibleRole="BUTTON" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Not a player?" underline="true">
+            <Text fx:id="toAdminLoginButton" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Not a player?" underline="true">
                <VBox.margin>
                   <Insets top="20.0" />
                </VBox.margin>
+               <cursor>
+                  <Cursor fx:constant="HAND" />
+               </cursor>
             </Text>
             </children>
         </VBox>

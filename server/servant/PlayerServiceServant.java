@@ -59,6 +59,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
 
             System.out.println("\nPlayer " + username + " has logged in."); // log
+            System.out.println(loggedInPlayers);
             return returnPlayer;
 
         } catch (Exception e) {

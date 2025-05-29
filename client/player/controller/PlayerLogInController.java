@@ -20,6 +20,7 @@ import org.omg.CORBA.TRANSIENT;
 import java.io.IOException;
 import java.util.Objects;
 
+// TODO Change text fields and login button to image
 public class PlayerLogInController {
 
     public Text toAdminLoginButton;
@@ -31,6 +32,11 @@ public class PlayerLogInController {
     private WhatsTheWordApplication application;
     private PlayerService playerService;
     private GameCallback gameCallback;
+
+    @FXML
+    public void initialize() {
+        toAdminLoginButton.setOnMouseClicked(event -> navigateToAdminLogin());
+    }
 
     public void setApplication(WhatsTheWordApplication application) {
         this.application = application;
@@ -71,8 +77,10 @@ public class PlayerLogInController {
             Parent root = loader.load();
 
             Stage stage = new Stage();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Admin Login");
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/styles/Admin.css")).toExternalForm()); // using player css for background
+            stage.setScene(scene);
+            stage.setTitle("What's The Word? - Admin Login");
             stage.setResizable(false);
             stage.setMinWidth(900);
             stage.setMinHeight(600);

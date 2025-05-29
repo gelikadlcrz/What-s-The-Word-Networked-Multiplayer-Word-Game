@@ -25,6 +25,7 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.Objects;
 
+// TODO: Add logout button to go back to PlayerLogIn view
 public class PlayerHomepageController {
 
     @FXML private ImageView profileImageView;
