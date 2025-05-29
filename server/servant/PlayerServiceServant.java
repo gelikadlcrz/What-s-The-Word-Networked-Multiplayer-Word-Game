@@ -4,17 +4,20 @@ import common.exceptions.AuthenticationFailedException;
 import common.exceptions.GameLobbyTimeoutException;
 import common.exceptions.IsLoggedInException;
 import common.model.game.Game;
+import common.model.game.GameRound;
+import common.model.game.GameStatus;
 import common.model.player.Player;
 import common.services.game.GameCallback;
 import common.services.player.PlayerServicePOA;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 public class PlayerServiceServant extends PlayerServicePOA {
 
@@ -27,7 +30,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     // Instance variables for lobbies and active games (WAITING or IN_PROGRESS)
     private final Map<Integer, Game> games;
-    private final Map<Integer, Long> playerToGameMap;
+    private final Map<Integer, Integer> playerToGameMap;
     private final AtomicInteger game_idCounter;
     private long gameLobbyWaitingTime; // 10s default
     private long gameRoundDuration; // 30s default
@@ -117,7 +120,168 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     @Override
     public int joinOrCreateGame(int player_id) throws GameLobbyTimeoutException {
-        return 0;
+        System.out.println("Player " + player_id + " attempting to join/create game.");
+
+        if (!loggedInPlayers.getOrDefault(player_id, false)) {
+            System.err.println("Player " + player_id + " is not logged in.");
+            throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not logged in.");
+        }
+
+        GameCallback playerCallback = playerCallbacks.get(player_id);
+
+        if (playerCallback == null) {
+            System.err.println("Player " + player_id + " has no callback assigned.");
+            throw new org.omg.CORBA.INTERNAL("Callback not found for logged-in player " + player_id);
+        }
+
+        Integer existingGameID = playerToGameMap.get(player_id);
+
+        if (existingGameID != null) {
+            Game existingGame = games.get(existingGameID);
+
+            if (existingGame != null) {
+                if (existingGame.status == GameStatus.WAITING) {
+                    System.out.println("Player " + player_id + " joined the following game lobby: " + existingGameID);
+                    return existingGameID;
+                } else if (existingGame.status == GameStatus.IN_PROGRESS) {
+                    System.out.println("Player " + player_id + " already in active game: " + existingGameID);
+                    throw new org.omg.CORBA.NO_PERMISSION("Player is already in an active game.");
+                }
+            }
+        }
+
+        Player playerDetails = registeredPlayersByID.get(player_id);
+
+         if (playerDetails == null) {
+            System.err.println("Player " + player_id + " details not found.");
+             throw new org.omg.CORBA.INTERNAL("Player details not found for player " + player_id);
+        }
+
+        synchronized (games) {
+            for (Game waitingGame : games.values()) {
+                if (waitingGame.status == GameStatus.WAITING && waitingGame.player_ids.length < 2) {
+                    List<Integer> pIDs = new ArrayList<>(Arrays.stream(waitingGame.player_ids).boxed().collect(Collectors.toList()));
+
+                    if (!pIDs.contains(player_id)) {
+                        pIDs.add(player_id);
+                    }
+
+                    waitingGame.player_ids = pIDs.stream().mapToInt(i -> i).toArray(); // convert integer list to int array
+
+                    playerToGameMap.put(player_id, waitingGame.game_id);
+
+                    System.out.println("Player " + playerDetails.username + " joined game: " + waitingGame.game_id);
+
+                    for (int pID_inGame : waitingGame.player_ids) { // Notify other players
+                        if (pID_inGame != player_id) {
+                            GameCallback otherPlayerCallback = playerCallbacks.get(pID_inGame);
+
+                            if (otherPlayerCallback != null) {
+                                try {
+                                    otherPlayerCallback.onPlayerJoined(playerDetails);
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
+                            }
+                        }
+                    }
+
+                    if (waitingGame.player_ids.length == 2) {
+                        System.out.println("Game " + waitingGame.game_id + " already has 2 players. Starting game...");
+                        startGameLogic(waitingGame);
+                    }
+
+                    return waitingGame.game_id;
+                }
+            }
+
+            System.out.println("No games with WAITING status. Creating new game lobby for: " + playerDetails.username);
+
+            final int newGameID = game_idCounter.getAndIncrement();
+            Game newGame = new Game();
+            newGame.game_id = newGameID;
+            newGame.player_ids = new int[]{player_id};
+            newGame.status = GameStatus.WAITING;
+            newGame.waitingDuration = (int) this.gameLobbyWaitingTime;
+            newGame.gameRoundDuration = (int) this.gameRoundDuration;
+            newGame.currentRoundNumber = 0;
+            newGame.roundsPlayed = new GameRound[0];
+            newGame.gameWinner_id = -1;
+
+            games.put(newGameID, newGame);
+            playerToGameMap.put(player_id, newGameID);
+
+            System.out.println("Player " + playerDetails.username + "created game lobby: " + newGameID);
+
+            final int initiatingPlayerID = player_id;
+
+            gameTimersScheduler.schedule(() -> {
+                synchronized (games) {
+                    Game gameToCheck = games.get(newGameID);
+
+                    if (gameToCheck != null && gameToCheck.status == GameStatus.WAITING && gameToCheck.player_ids.length < 2) {
+                        System.out.println("Game Lobby: " + newGameID + " timed out for creator " + initiatingPlayerID);
+
+                        games.remove(newGameID);
+
+                        for (int pID_inLobby : gameToCheck.player_ids) {
+                            playerToGameMap.remove(pID_inLobby, newGameID);
+                        }
+
+                        playerToGameMap.remove(initiatingPlayerID, newGameID); // ensure player who created the lobby is removed
+
+                        GameCallback callback = playerCallbacks.get(initiatingPlayerID);
+
+                        if (callback != null) {
+                            try {
+                                callback.onError("Lobby for game " + newGameID + " timed out.");
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+                        } else if (gameToCheck != null && gameToCheck.status == GameStatus.WAITING && gameToCheck.player_ids.length >= 2) {
+                            System.out.println("Lobby timer started...");
+                            startGameLogic(gameToCheck);
+                        }
+                    }
+                }
+            }, this.gameLobbyWaitingTime, TimeUnit.SECONDS);
+
+            System.out.println("Game lobby timer started for game: " + newGameID + ": " + this.gameLobbyWaitingTime + "s.");
+
+            return newGameID;
+        }
+    }
+
+    // Helper method
+    private void startGameLogic(Game game) {
+        System.out.println("Starting game: " + game.game_id);
+
+        if (game.status != GameStatus.WAITING || game.player_ids.length < 2) {
+            System.out.println("Game " + game.game_id + " unable to start.");
+            return;
+        }
+
+        game.status = GameStatus.IN_PROGRESS;
+
+        System.out.println("Game " + game.game_id + " is IN_PROGRESS. Notifying players: " + Arrays.stream(game.player_ids)
+                .mapToObj(Integer::toString).collect(Collectors.joining(", ")));
+
+        for (int player_id : game.player_ids) {
+            GameCallback callback = playerCallbacks.get(player_id);
+
+            if (callback != null) {
+                try {
+                    callback.onGameStart(game);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    System.err.println("Error onGameStart() callback");
+                }
+            }
+        }
+
+        System.out.println("Game " + game.game_id + " started...");
+
+        // TODO Continue with game round logic
     }
 
     @Override

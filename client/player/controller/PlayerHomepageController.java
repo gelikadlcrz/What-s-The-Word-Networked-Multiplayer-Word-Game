@@ -1,6 +1,7 @@
 package player.controller;
 
 import application.WhatsTheWordApplication;
+import common.exceptions.GameLobbyTimeoutException;
 import common.model.player.Player;
 import common.services.game.GameCallback;
 import common.services.game.GameService;
@@ -136,10 +137,12 @@ public class PlayerHomepageController {
      */
     private void handleJoinGameButton() {
         try {
-            Node gameContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerGame.fxml")));
-            mainPane.getChildren().clear();
-            mainPane.getChildren().add(gameContent);
-        } catch (IOException e) {
+            // Node gameContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerGame.fxml")));
+            // mainPane.getChildren().clear();
+            // mainPane.getChildren().add(gameContent);
+
+            playerService.joinOrCreateGame(currentPlayer.player_id);
+        } catch (GameLobbyTimeoutException e) {
             e.printStackTrace();
         }
     }
