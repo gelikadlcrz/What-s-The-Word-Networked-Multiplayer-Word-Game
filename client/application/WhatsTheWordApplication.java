@@ -50,6 +50,13 @@ public class WhatsTheWordApplication extends Application {
         try {
             initializeORB();
             lookupServices();
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Regular.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Bold.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Light.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Medium.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Black.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-SemiBold.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Borel-Regular.ttf"), 12);
         } catch (Exception e) {
             System.err.println("Error during ORB initialization:" + e.getMessage());
             Platform.exit();

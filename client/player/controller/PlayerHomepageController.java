@@ -72,7 +72,7 @@ public class PlayerHomepageController {
     }
 
     // TODO When coming from a different view (not directly from login -> player homepage,
-    //  usernameHomeLabel and helloLabel doesn't get updated (ex. Homepage -> Leaderboard -> Back to Homepage)
+    //  usernameHomeLabel doesn't get updated (ex. Homepage -> Leaderboard -> Back to Homepage)
     private void updateUI() {
         if (usernameHomeLabel != null) {
             usernameHomeLabel.setText(currentPlayer.username);

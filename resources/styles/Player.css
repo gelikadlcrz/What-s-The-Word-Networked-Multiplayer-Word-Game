@@ -5,11 +5,11 @@
 
 @font-face {
     font-family: Poppins Black;
-    src: url('/../assets/fonts/Poppins-Black.ttf');
+    src: url('/assets/fonts/Poppins-Black.ttf');
 }
 @font-face {
     font-family: Poppins Bold;
-    src: url('/../assets/fonts/Poppins-Bold.ttf');
+    src: url('/assets/fonts/Poppins-Bold.ttf');
 }
 }@font-face {
      font-family: Poppins Medium;
@@ -21,7 +21,7 @@
 }
 }@font-face {
       font-family: Poppins Regular;
-      src: url('/assets/fonts/Poppins-Regular.ttf');
+      src: url("/assets/fonts/Poppins-Regular.ttf");
 }
 @font-face {
       font-family: Borel Regular;
