@@ -1,27 +1,57 @@
 package servant;
 
+import common.exceptions.AuthenticationFailedException;
 import common.exceptions.GameLobbyTimeoutException;
+import common.exceptions.IsLoggedInException;
+import common.model.game.Game;
 import common.model.player.Player;
 import common.services.game.GameCallback;
 import common.services.player.PlayerServicePOA;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class PlayerServiceServant extends PlayerServicePOA {
 
-    private Map<String, Player> registeredPlayers; // Key = username, value = Player
-    private Map<String, Boolean> loggedInPlayers;
-    private Map<String, GameCallback> playerCallbacks;
-    private Map<String, Long> activeGamesByPlayer;
-    private int player_id_counter;
+    // Instance variables for managing player and game sessions
+    private final Map<String, Player> registeredPlayersByUsername; // Key = username, value = Player
+    private final Map<Integer, Player> registeredPlayersByID;
+    private final Map<Integer, Boolean> loggedInPlayers;
+    private final Map<Integer, GameCallback> playerCallbacks;
+    private final AtomicInteger player_idCounter;
+
+    // Instance variables for lobbies and active games (WAITING or IN_PROGRESS)
+    private final Map<Integer, Game> games;
+    private final Map<Integer, Long> playerToGameMap;
+    private final AtomicInteger game_idCounter;
+    private long gameLobbyWaitingTime; // 10s default
+    private long gameRoundDuration; // 30s default
+
+    private final ScheduledExecutorService gameTimersScheduler;
 
     public PlayerServiceServant() {
-        registeredPlayers = new HashMap<>();
-        loggedInPlayers = new HashMap<>();
-        playerCallbacks = new HashMap<>();
-        activeGamesByPlayer = new HashMap<>();
-        player_id_counter = 1;
+        registeredPlayersByUsername = new ConcurrentHashMap<>();
+        registeredPlayersByID = new ConcurrentHashMap<>();
+        loggedInPlayers = new ConcurrentHashMap<>();
+        playerCallbacks = new ConcurrentHashMap<>();
+        player_idCounter = new AtomicInteger(1);
+
+        games = new ConcurrentHashMap<>();
+        playerToGameMap = new ConcurrentHashMap<>();
+        game_idCounter = new AtomicInteger(1);
+        gameLobbyWaitingTime = 10;
+        gameRoundDuration = 30;
+
+        gameTimersScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "GameTimerScheduler");
+            t.setDaemon(true);
+            return t;
+        });
 
         // test only, player must be read from mysql database
         testPlayer("1", "1");
@@ -29,21 +59,29 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     @Override
-    public Player login(String username, String password, GameCallback callback) {
+    public Player login(String username, String password, GameCallback callback) throws AuthenticationFailedException, IsLoggedInException {
         try {
             if (username == null || password == null) {
-                throw new IllegalArgumentException("Username/password cannot be null");
+                System.out.println("Username or password cannot be empty.");
+                throw new AuthenticationFailedException("Username/password cannot be null");
             }
 
-            Player storedPlayer = registeredPlayers.get(username.trim());
+            String usernameInput = username.trim();
+            Player storedPlayer = registeredPlayersByUsername.get(usernameInput);
+
             if (storedPlayer == null) {
-                System.out.println("Login failed - user not found: " + username);
-                return null;
+                System.out.println("Login failed - user not found: " + usernameInput);
+                throw new AuthenticationFailedException("User not found: " + usernameInput);
             }
 
             if (!storedPlayer.password.equals(password)) {
-                System.out.println("Login failed - wrong password for: " + username);
-                return null;
+                System.out.println("Login failed - wrong password for: " + usernameInput);
+                throw new AuthenticationFailedException("Invalid password for: " + usernameInput);
+            }
+
+            if (loggedInPlayers.getOrDefault(storedPlayer.player_id, false)) {
+                System.out.println("Login failed. User - " + usernameInput + " is currently logged in.");
+                throw new IsLoggedInException("User " + usernameInput + " is currently logged in.");
             }
 
             Player returnPlayer = new Player(
@@ -53,19 +91,22 @@ public class PlayerServiceServant extends PlayerServicePOA {
                     storedPlayer.totalWinCount
             );
 
-            loggedInPlayers.put(username, true);
+            loggedInPlayers.put(storedPlayer.player_id, true);
+
             if (callback != null) {
-                playerCallbacks.put(username, callback);
+                playerCallbacks.put(storedPlayer.player_id, callback);
+                System.out.println("Callback for Player ID: " + storedPlayer.player_id + " registered.");
             }
 
-            System.out.println("\nPlayer " + username + " has logged in."); // log
-            System.out.println(loggedInPlayers);
+            System.out.println("\nPlayer " + username + " has logged in.");
             return returnPlayer;
 
+        } catch (AuthenticationFailedException | IsLoggedInException e) {
+            throw e;
         } catch (Exception e) {
-            System.err.println("SERVER ERROR in login(): " + e.getMessage());
+            System.err.println("Login error for username: " + username + ": " + e.getMessage());
             e.printStackTrace();
-            throw new org.omg.CORBA.UNKNOWN("Login processing error");
+            throw new org.omg.CORBA.UNKNOWN("Login processing error" + e.getMessage());
         }
     }
 
@@ -87,12 +128,12 @@ public class PlayerServiceServant extends PlayerServicePOA {
     // TESTER
     private void testPlayer(String username, String password) {
         Player player = new Player();
-        player.player_id = player_id_counter++;
+        player.player_id = player_idCounter.getAndIncrement();
         player.username = username;
         player.password = password;
         player.totalWinCount = 0;
 
-        registeredPlayers.put(username, player);
-        loggedInPlayers.put(username, false);
+        registeredPlayersByUsername.put(username, player);
+        registeredPlayersByID.put(player.player_id, player);
     }
 }

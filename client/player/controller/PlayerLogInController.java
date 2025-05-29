@@ -117,6 +117,7 @@ public class PlayerLogInController {
         }
     }
 
+    // TODO Create alert box for errors
     private void handleLoginError(Exception e) {
         String errorMessage;
         if (e instanceof COMM_FAILURE) {
