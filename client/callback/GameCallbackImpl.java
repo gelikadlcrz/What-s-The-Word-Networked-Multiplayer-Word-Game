@@ -1,6 +1,7 @@
 package callback;
 
 import common.model.game.Game;
+import common.model.game.GameRound;
 import common.model.game.GuessResult;
 import common.model.player.Player;
 import common.services.game.GameCallbackPOA;
@@ -14,6 +15,16 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onGameEnd(Game game, Player winner) {
+
+    }
+
+    @Override
+    public void onRoundStart(int roundNumber, int gameDuration) {
+
+    }
+
+    @Override
+    public void onRoundEnd(GameRound roundDetails, Player roundWinnerDetails) {
 
     }
 
@@ -33,22 +44,27 @@ public class GameCallbackImpl extends GameCallbackPOA {
     }
 
     @Override
-    public void onTimerUpdate(int remainingTime) {
-
-    }
-
-    @Override
-    public void onRoundStart(int roundNumber, int gameDuration) {
-
-    }
-
-    @Override
     public void onHintReveal(String hint) {
 
     }
 
     @Override
     public void onGuessResult(GuessResult result, String currentWordState) {
+
+    }
+
+    @Override
+    public void onGameLobbyTimerUpdate(int remainingTime) {
+
+    }
+
+    @Override
+    public void onRoundTimerUpdate(int remainingTime) {
+
+    }
+
+    @Override
+    public void onError(String errorMessage) {
 
     }
 }

@@ -18,34 +18,30 @@ module common {
             };
 
             struct GuessResult {
-                common::model::player::Player player;
+                long player_id; // id of player who make the letter guess
                 string guess;
                 boolean isCorrect;
                 long timestamp;
             };
 
-            struct Game {
-                long game_id;
-                string word;
-                sequence<common::model::player::Player> players;
-                long gameDuration;
-                long waitingDuration;
-                common::model::player::Player gameWinner;
-                GameStatus status;
-                sequence<GuessResult> guessHistory;
-            };
-
             struct GameRound {
                 long roundNumber;
-                string word;
-                sequence<GuessResult> guesses;
+                string wordToGuess;
+                sequence<GuessResult> guessesMade;
                 long startTime;
                 long endTime;
-                common::model::player::Player roundWinner;
+                long roundWinner_id; // Maybe use a negative value if there is no winner
             };
 
-            struct WordHistory {
-                sequence<string> usedWords;
+            struct Game {
+                long game_id;
+                sequence<long> player_ids;
+                long gameRoundDuration;
+                long waitingDuration;
+                long gameWinner_id; // Use negative value if no winner
+                GameStatus status;
+                long currentRoundNumber;
+                sequence<GameRound> roundsPlayed;
             };
         };
 
@@ -70,6 +66,10 @@ module common {
         exception IsLoggedInException {
             string message;
         };
+
+        exception AuthenticationFailedException {
+            string message;
+        };
     };
 
     module services {
@@ -78,127 +78,96 @@ module common {
 
         module game {
 
-            // Callback methods to notify clients of various game events
             interface GameCallback {
+                // Game
                 void onGameStart(in model::game::Game game);
                 void onGameEnd(in model::game::Game game, in common::model::player::Player winner);
+
+                // Round
+                void onRoundStart(in long roundNumber, in long gameDuration);
+                void onRoundEnd(in model::game::GameRound roundDetails, in common::model::player::Player roundWinnerDetails);
+
+                // Player actions
                 void onPlayerJoined(in common::model::player::Player player);
                 void onPlayerLeft(in common::model::player::Player player);
-                void onPlayerGuess(in model::game::GuessResult guessResult);
-                void onTimerUpdate(in long remainingTime);
-                void onRoundStart(in long roundNumber, in long gameDuration);
+
+                // Guessing game state
+                void onPlayerGuess(in model::game::GuessResult guessResult); // NOTE: GuessResult has player_id
                 void onHintReveal(in string hint);
                 void onGuessResult(in model::game::GuessResult result, in string currentWordState);
+
+                // Timers
+                void onGameLobbyTimerUpdate(in long remainingTime); // for initial game lobby
+                void onRoundTimerUpdate(in long remainingTime); // actual game round
+
+                // For handling errors
+                void onError(in string errorMessage);
             };
 
-            /* get word then send to players (a word can be only used in one game)
-             send game time duration to player
-             NOTE: for game lobby waiting time, just make use of the GameLobbyTimeoutException */
             interface GameService {
-                // Start a new game
-                model::game::Game createGame();
+                common::model::game::GuessResult makeGuess(in long game_id, in long player_id, in string letterGuess) raises (common::exceptions::InvalidInputException);
 
-                // Join an existing game
-                boolean addPlayerToGame(in long gameId, in common::model::player::Player player, in GameCallback callback)
-                    raises (exceptions::GameLobbyTimeoutException);
-
-                // Leave a game
-                boolean leaveGame(in long gameId, in common::model::player::Player player);
-
-                // Make a guess for the word
-                model::game::GuessResult guessWord(in long gameId, in common::model::player::Player player, in string guess)
-                    raises (exceptions::InvalidInputException);
-
-                // Get active games
-                GameSequence getActiveGames();
-
-                // Start a new round in an existing game
-                boolean startNewRound(in long gameId);
-
-                // Fetch a new word for a round
-                string getNewWord(in long gameId);
-
-                // Register callback for receiving game events
-                void registerCallback(in GameCallback callback);
-
-                // Unregister callback
-                void unregisterCallback(in GameCallback callback);
-
-                // TODO Recompile later to associate gameid per callbacks
-                // void registerCallback(in long gameId, in GameCallback callback);
-                // void unregisterCallback(in long gameId, in GameCallback callback);
+                boolean leaveGame(in long game_id, in long player_id);
             };
 
         };
 
         module player {
-
-            /* login
-            join game
-            view leaderboard (top 5) */
             interface PlayerService {
                 // Login player
-                common::model::player::Player login(in string username, in string password, in game::GameCallback callback);
+                common::model::player::Player login(in string username, in string password, in game::GameCallback callback)
+                raises (common::exceptions::AuthenticationFailedException, common::exceptions::IsLoggedInException);
 
                 // Logout player
-                boolean logout(in common::model::player::Player player);
+                boolean logout(in long player_id);
 
                 // Join or create a new game
-                common::model::game::Game joinOrCreateGame(in common::model::player::Player player, in game::GameCallback callback) raises (exceptions::GameLobbyTimeoutException);
+                long joinOrCreateGame(in long player_id) raises (common::exceptions::GameLobbyTimeoutException);
 
                 // View leaderboard (top players)
                 PlayerSequence getLeaderboard(in long topN);
-
-                // Check if player is logged in
-                boolean isPlayerLoggedIn(in string username) raises (exceptions::IsLoggedInException);
             };
 
         };
 
         module admin {
-
-            /* // login
-            // create new player
-            // read player details
-            // update player details (change username or password)
-            // delete player
-            // modify game waiting duration (10 seconds default)
-            // modify game round duration (30 seconds default) */
             interface AdminService {
                 // Login admin
-                common::model::admin::Admin login(in string username, in string password);
+                common::model::admin::Admin login(in string username, in string password) raises (common::exceptions::AuthenticationFailedException);
+
+                // Logout admin
+                boolean logoutAdmin(in long admin_id);
 
                 // Create new player
-                common::model::player::Player createPlayer(in string username, in string password);
+                common::model::player::Player createPlayer(in string username, in string password) raises (common::exceptions::InvalidInputException);
 
                 // Read player details
                 common::model::player::Player getPlayerDetails(in long playerId);
 
+                // Get all registered players
+                PlayerSequence getAllPlayers();
+
+                // Search player (by username)
+                PlayerSequence searchPlayers(in string username);
+
                 // Update player details (change username or password)
-                boolean updatePlayerDetails(in long playerId, in string username, in string password);
+                boolean updatePlayerDetails(in long playerId, in string username, in string password) raises (common::exceptions::InvalidInputException);
 
                 // Delete player
                 boolean deletePlayer(in long playerId);
 
-                // Search player
-                PlayerSequence searchPlayers(in string searchTerm);
-
                 // Modify game waiting duration (10 seconds default)
-                boolean setGameWaitingDuration(in long durationInSeconds)
+                boolean setGameLobbyWaitingDuration(in long durationInSeconds)
                     raises (exceptions::InvalidInputException);
+                long getGameLobbyWaitingDuration();
 
                 // Modify game round duration (30 seconds default)
                 boolean setGameRoundDuration(in long durationInSeconds)
                     raises (exceptions::InvalidInputException);
-
-                // Get all registered players
-                PlayerSequence getAllPlayers();
+                long getGameRoundDuration();
 
                 // Get game statistics
                 GameSequence getGameHistory();
-
-                // View used words history
-                model::game::WordHistory getUsedWords();
             };
 
         };

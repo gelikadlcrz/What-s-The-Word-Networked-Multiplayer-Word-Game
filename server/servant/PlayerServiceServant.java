@@ -1,7 +1,6 @@
 package servant;
 
 import common.exceptions.GameLobbyTimeoutException;
-import common.exceptions.IsLoggedInException;
 import common.model.player.Player;
 import common.services.game.GameCallback;
 import common.services.player.PlayerServicePOA;
@@ -70,24 +69,18 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     @Override
-    public boolean logout(Player player) {
+    public boolean logout(int player_id) {
         return false;
     }
 
     @Override
-    public boolean joinGame(int gameId) throws GameLobbyTimeoutException {
-        return false;
+    public int joinOrCreateGame(int player_id) throws GameLobbyTimeoutException {
+        return 0;
     }
-
 
     @Override
     public Player[] getLeaderboard(int topN) {
         return new Player[0];
-    }
-
-    @Override
-    public boolean isPlayerLoggedIn(String username) throws IsLoggedInException {
-        return false;
     }
 
     // TESTER
