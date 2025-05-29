@@ -7,6 +7,7 @@ import common.services.game.GameCallback;
 import common.services.game.GameService;
 import common.services.player.PlayerService;
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Cursor;
@@ -117,7 +118,7 @@ public class PlayerHomepageController {
         setupButtonAnimation(settingButton);
         settingButton.setOnMouseClicked(event -> {
             try {
-                // TODO Create login view for admin authentication before going to AdminHomepageView
+                // TODO Go to admin login if the the client is currently a player
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
                 Parent root = loader.load();
                 Stage stage = new Stage();
@@ -136,15 +137,48 @@ public class PlayerHomepageController {
      *  b. Create a new game lobby (if no game lobbies are found)
      */
     private void handleJoinGameButton() {
-        try {
-            // Node gameContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerGame.fxml")));
-            // mainPane.getChildren().clear();
-            // mainPane.getChildren().add(gameContent);
+        System.out.println("Player " + currentPlayer.player_id + " joining/creating a game...");
 
-            playerService.joinOrCreateGame(currentPlayer.player_id);
-        } catch (GameLobbyTimeoutException e) {
-            e.printStackTrace();
-        }
+        Platform.runLater(() -> {
+            int gameID = -1;
+
+            try {
+                gameID = playerService.joinOrCreateGame(currentPlayer.player_id);
+            } catch (GameLobbyTimeoutException e) {
+                System.err.println("GameLobbyTimeoutException: " + e.message);
+                return;
+            } catch (Exception e) {
+                System.err.println("Unexpected error: " + e.getMessage());
+                e.printStackTrace();
+                return;
+            }
+
+            if (gameID > 0) {
+                System.out.println("Successfully joined/created a game lobby. Game ID: " + gameID);
+
+                try {
+                    FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerLobby.fxml")));
+                    Node gameContent = loader.load();
+
+                    PlayerLobbyController lobbyController = loader.getController();
+
+                    lobbyController.initData(this.application, this.currentPlayer, this.playerService, this.gameService);
+                    lobbyController.setLobbyGameID(gameID);
+
+                    if (mainPane != null) {
+                        mainPane.getChildren().clear();
+                        mainPane.getChildren().add(gameContent);
+                    } else {
+                        System.err.println("mainPane is null. Cannot display lobby.");
+                    }
+                } catch (IOException e) {
+                    System.err.print("Failed to load PlayerLobby.fxml: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            } else {
+                System.err.println("Join or Create Game call failed.");
+            }
+        });
     }
 
     private void setupButtonAnimation(ImageView button) {

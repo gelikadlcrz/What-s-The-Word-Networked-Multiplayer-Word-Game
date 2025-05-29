@@ -1,5 +1,6 @@
 package callback;
 
+import application.WhatsTheWordApplication;
 import common.model.game.Game;
 import common.model.game.GameRound;
 import common.model.game.GuessResult;
@@ -7,6 +8,12 @@ import common.model.player.Player;
 import common.services.game.GameCallbackPOA;
 
 public class GameCallbackImpl extends GameCallbackPOA {
+
+    private WhatsTheWordApplication mainApplication;
+
+    public GameCallbackImpl(WhatsTheWordApplication app) {
+        this.mainApplication = app;
+    }
 
     @Override
     public void onGameStart(Game game) {

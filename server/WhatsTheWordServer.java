@@ -29,8 +29,8 @@ public class WhatsTheWordServer {
             rootPoa.the_POAManager().activate();
 
             // create servant service implementations and register it with the ORB
-            GameServiceServant gameServiceImpl = new GameServiceServant();
             PlayerServiceServant playerServiceImpl = new PlayerServiceServant();
+            GameServiceServant gameServiceImpl = new GameServiceServant(playerServiceImpl);
             AdminServiceServant adminServiceImpl = new AdminServiceServant();
 
             // get object reference from the servant (implementation classes)

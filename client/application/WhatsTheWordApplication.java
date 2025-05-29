@@ -1,6 +1,8 @@
 package application;
 
 import callback.GameCallbackImpl;
+import common.model.game.Game;
+import common.model.player.Player;
 import common.services.admin.AdminService;
 import common.services.admin.AdminServiceHelper;
 import common.services.game.GameCallback;
@@ -28,28 +30,57 @@ import org.omg.PortableServer.POAHelper;
 import org.omg.PortableServer.POAManagerPackage.AdapterInactive;
 import org.omg.PortableServer.POAPackage.ServantNotActive;
 import org.omg.PortableServer.POAPackage.WrongPolicy;
+import player.controller.PlayerHomepageController;
+import player.controller.PlayerLobbyController;
 import player.controller.PlayerLogInController;
 
+import java.io.IOException;
 import java.util.Properties;
 
 public class WhatsTheWordApplication extends Application {
 
     private ORB orb;
     private NamingContextExt namingContextRef;
+
     private GameCallback gameCallback;
+    private GameCallbackImpl gameCallbackImpl;
+
     private GameService gameService;
     private PlayerService playerService;
     private AdminService adminService;
+
+    private Stage primaryStage;
+    private Player currentPlayerSession;
+    private Object currentActiveController;
 
     public static void main(String[] args) {
         launch(args);
     }
 
     @Override
-    public void init() {
+    public void init() throws Exception {
+        super.init();
+
         try {
-            initializeORB();
-            lookupServices();
+            loadFonts();
+            initializeORBAndServices();
+        } catch (Exception e) {
+            System.err.println("Error during ORB initialization:" + e.getMessage());
+
+            Platform.runLater(() -> {
+                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR);
+                alert.setTitle("Initialization Error");
+                alert.setHeaderText("Application failed to start.");
+                alert.setContentText("Could not initialize ORB or connect to services: " + e.getMessage());
+                alert.showAndWait();
+            });
+
+            Platform.exit();
+        }
+    }
+
+    private void loadFonts() {
+        try {
             Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Regular.ttf"), 12);
             Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Bold.ttf"), 12);
             Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Light.ttf"), 12);
@@ -58,12 +89,11 @@ public class WhatsTheWordApplication extends Application {
             Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-SemiBold.ttf"), 12);
             Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Borel-Regular.ttf"), 12);
         } catch (Exception e) {
-            System.err.println("Error during ORB initialization:" + e.getMessage());
-            Platform.exit();
+            System.err.println("Failed to load some fonts..." + e.getMessage());
         }
     }
 
-    public void initializeORB() throws InvalidName, AdapterInactive, WrongPolicy, ServantNotActive {
+    public void initializeORBAndServices() throws InvalidName, AdapterInactive, WrongPolicy, ServantNotActive, org.omg.CosNaming.NamingContextPackage.InvalidName, CannotProceed, NotFound {
         Properties props = new Properties();
         props.put("org.omg.CORBA.ORBInitialPort", "900");
         props.put("org.omg.CORBA.ORBInitialHost", "localhost");
@@ -76,17 +106,10 @@ public class WhatsTheWordApplication extends Application {
         org.omg.CORBA.Object objRef = orb.resolve_initial_references("NameService");
         namingContextRef = NamingContextExtHelper.narrow(objRef);
 
-        GameCallbackImpl callbackServant = new GameCallbackImpl();
-        org.omg.CORBA.Object callbackRef = rootPOA.servant_to_reference(callbackServant);
-        gameCallback = GameCallbackHelper.narrow(callbackRef);
+        this.gameCallbackImpl = new GameCallbackImpl(this);
+        org.omg.CORBA.Object callbackRef = rootPOA.servant_to_reference(this.gameCallbackImpl);
+        this.gameCallback = GameCallbackHelper.narrow(callbackRef);
 
-        // recommended for javafx implementation?
-        Thread orbThread = new Thread(() -> orb.run());
-        orbThread.setDaemon(true);
-        orbThread.start();
-    }
-
-    private void lookupServices() throws NotFound, CannotProceed, org.omg.CosNaming.NamingContextPackage.InvalidName {
         System.out.println("Connecting to services...");
 
         NameComponent[] gameServicePath = namingContextRef.to_name("GameService");
@@ -102,24 +125,100 @@ public class WhatsTheWordApplication extends Application {
         adminService = AdminServiceHelper.narrow(adminServiceObj);
 
         System.out.println("\nSuccessfully connected to services.");
+
+        // ORB Listener Thread
+        Thread orbThread = new Thread(() -> {
+            try {
+                System.out.println("ORB listener thread started.");
+                orb.run();
+                System.out.println("ORB listener thread finished.");
+            } catch (Exception e) {
+                System.err.println("ORB run thread error: " + e);
+                e.printStackTrace();
+            }
+        });
+
+        orbThread.setDaemon(true);
+        orbThread.start();
     }
 
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
-        Parent root = loader.load();
+        this.primaryStage = stage;
 
-        PlayerLogInController controller = loader.getController();
-        controller.setApplication(this);
-
-        Scene scene = new Scene(root);
-        scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
         stage.setTitle("What's The Word?");
         stage.setResizable(false);
         stage.setMinWidth(900);
         stage.setMinHeight(600);
-        stage.setScene(scene);
-        stage.show();
+
+        showLoginScreen();
+        primaryStage.show();
+    }
+
+    public void showLoginScreen() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
+            Parent root = loader.load();
+            PlayerLogInController controller = loader.getController();
+            controller.setApplication(this);
+            this.currentActiveController = controller;
+
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("What's The Word? - Login");
+        } catch (IOException e) {
+            System.err.println("Failed to load Login screen: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public void showPlayerHomepage(Player player, Stage previousStage) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerHomepage.fxml"));
+            Parent root = loader.load();
+            PlayerHomepageController controller = loader.getController();
+            controller.initData(this, player);
+            this.currentActiveController = controller;
+
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
+
+            if (previousStage != null) {
+                previousStage.close();
+            }
+
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("What's The Word? - " + player.username);
+            primaryStage.show();
+            primaryStage.toFront();
+        } catch (IOException e) {
+            System.err.println("Failed to load Homepage screen: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    public void showPlayerLobby() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLobby.fxml"));
+            Parent root = loader.load();
+            PlayerLobbyController controller = loader.getController();
+            controller.initData(this, currentPlayerSession, getPlayerService(), getGameService());
+            this.currentActiveController = controller;
+
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("What's The Word? - Lobby");
+        } catch (IOException e) {
+            System.err.println("Failed to load Lobby screen: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    // TODO To be implemented once game UI is finished
+    public void showPlayerGameScreen(Game gameDetails) { // currentPlayerSession is used internally
+
     }
 
     // Getters for services since lookup is initialized on this class

@@ -11,7 +11,7 @@
 <?import javafx.scene.text.Text?>
 
 
-<AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerLobbyController">
+<AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerLobbyController">
    <children>
       <VBox alignment="CENTER" fillWidth="false" layoutX="221.0" layoutY="176.0" prefHeight="297.0" prefWidth="467.0" style="-fx-background-color: #ffffff; -fx-background-radius: 10;">
          <children>
@@ -72,7 +72,7 @@
                               <Image url="@../../assets/naviHeadGrey.png" />
                            </image>
                         </ImageView>
-                        <ImageView fx:id="naviImage3" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
+                        <ImageView fx:id="naviImageThree" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
                            <image>
                               <Image url="@../../assets/naviHeadGrey.png" />
                            </image>

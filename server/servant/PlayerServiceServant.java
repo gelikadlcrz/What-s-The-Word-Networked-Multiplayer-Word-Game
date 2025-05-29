@@ -16,7 +16,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Collectors;
 
 public class PlayerServiceServant extends PlayerServicePOA {
@@ -172,7 +171,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
                     System.out.println("Player " + playerDetails.username + " joined game: " + waitingGame.game_id);
 
-                    for (int pID_inGame : waitingGame.player_ids) { // Notify other players
+                    for (int pID_inGame : waitingGame.player_ids) {
                         if (pID_inGame != player_id) {
                             GameCallback otherPlayerCallback = playerCallbacks.get(pID_inGame);
 
@@ -228,7 +227,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                             playerToGameMap.remove(pID_inLobby, newGameID);
                         }
 
-                        playerToGameMap.remove(initiatingPlayerID, newGameID); // ensure player who created the lobby is removed
+                        playerToGameMap.remove(initiatingPlayerID, newGameID);
 
                         GameCallback callback = playerCallbacks.get(initiatingPlayerID);
 
@@ -252,7 +251,105 @@ public class PlayerServiceServant extends PlayerServicePOA {
         }
     }
 
-    // Helper method
+    // Helper method for leaveGame() from GameService
+    public void leaveGameInternal(int game_id, int player_id) throws Exception {
+        System.out.println("Player " + player_id + " attempting to leave game: " + game_id);
+
+        if (!loggedInPlayers.getOrDefault(player_id, false)) {
+            System.err.println("Player " + player_id + " is not logged in.");
+            throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not logged in.");
+        }
+
+        Game game = games.get(game_id);
+        if (game == null) {
+            System.err.println("Game " + game_id + " not found.");
+            throw new Exception("Game " + game_id + " not found.");
+        }
+
+        Integer playerCurrentGame = playerToGameMap.get(player_id);
+        if (playerCurrentGame == null || !playerCurrentGame.equals(game_id)) {
+            System.err.println("Player " + player_id + " is not in game " + game_id);
+            throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not in game " + game_id);
+        }
+
+        Player playerDetails = registeredPlayersByID.get(player_id);
+        if (playerDetails == null) {
+            System.err.println("Player " + player_id + " details not found.");
+            throw new org.omg.CORBA.INTERNAL("Player details not found for player " + player_id);
+        }
+
+        synchronized (games) {
+            List<Integer> playerList = new ArrayList<>(Arrays.stream(game.player_ids).boxed().collect(Collectors.toList()));
+            playerList.remove(Integer.valueOf(player_id));
+            game.player_ids = playerList.stream().mapToInt(i -> i).toArray();
+
+            playerToGameMap.remove(player_id);
+
+            System.out.println("Player " + playerDetails.username + " left game: " + game_id);
+
+            if (game.status == GameStatus.WAITING) {
+                if (game.player_ids.length == 0) {
+                    System.out.println("Game " + game_id + " has no players left. Removing game.");
+                    games.remove(game_id);
+                } else {
+                    for (int remainingPlayerId : game.player_ids) {
+                        GameCallback callback = playerCallbacks.get(remainingPlayerId);
+                        if (callback != null) {
+                            try {
+                                callback.onPlayerLeft(playerDetails);
+                            } catch (Exception e) {
+                                System.err.println("Error notifying player " + remainingPlayerId + " about player leaving: " + e.getMessage());
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                }
+            } else if (game.status == GameStatus.IN_PROGRESS) {
+                if (game.player_ids.length == 0) {
+                    System.out.println("Game " + game_id + " has no players left during gameplay. Ending game.");
+                    game.status = GameStatus.COMPLETED;
+                    games.remove(game_id);
+                } else if (game.player_ids.length == 1) {
+                    int winnerId = game.player_ids[0];
+                    game.gameWinner_id = winnerId;
+                    game.status = GameStatus.COMPLETED;
+
+                    System.out.println("Player " + winnerId + " wins game " + game_id + " by default (opponent left)");
+
+                    Player winnerPlayer = registeredPlayersByID.get(winnerId);
+
+                    GameCallback winnerCallback = playerCallbacks.get(winnerId);
+                    if (winnerCallback != null && winnerPlayer != null) {
+                        try {
+                            winnerCallback.onGameEnd(game, winnerPlayer);
+                        } catch (Exception e) {
+                            System.err.println("Error notifying winner: " + e.getMessage());
+                            e.printStackTrace();
+                        }
+                    } else if (winnerPlayer == null) {
+                        System.err.println("Winner player details not found for player " + winnerId);
+                    }
+
+                    playerToGameMap.remove(winnerId);
+                    games.remove(game_id);
+                } else {
+                    for (int remainingPlayerId : game.player_ids) {
+                        GameCallback callback = playerCallbacks.get(remainingPlayerId);
+                        if (callback != null) {
+                            try {
+                                callback.onPlayerLeft(playerDetails);
+                            } catch (Exception e) {
+                                System.err.println("Error notifying player " + remainingPlayerId + " about player leaving: " + e.getMessage());
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Helper method for joinOrCreateGame()
     private void startGameLogic(Game game) {
         System.out.println("Starting game: " + game.game_id);
 
@@ -281,7 +378,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         System.out.println("Game " + game.game_id + " started...");
 
-        // TODO Continue with game round logic
+        // TODO Continue implementation with game logic
     }
 
     @Override
