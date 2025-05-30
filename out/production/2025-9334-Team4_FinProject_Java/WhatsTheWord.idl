@@ -126,6 +126,9 @@ module common {
 
                 // View leaderboard (top players)
                 PlayerSequence getLeaderboard(in long topN);
+
+                long getLobbyWaitTimeConfiguration();
+                long getGameDurationConfiguration();
             };
 
         };

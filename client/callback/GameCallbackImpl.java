@@ -75,6 +75,18 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onError(String errorMessage) {
+        System.out.println("\n[CALLBACK] onError callback received: " + errorMessage);
 
+        if (errorMessage != null && errorMessage.startsWith("Lobby for game ") && errorMessage.endsWith(" timed out.")) {
+            Platform.runLater(() -> {
+                if (mainApplication != null) {
+                    mainApplication.handleLobbyTimeout(errorMessage);
+                } else {
+                    System.err.println("mainApplication is null.");
+                }
+            });
+        } else {
+            // TODO Add other onError conditions here
+        }
     }
 }

@@ -220,7 +220,15 @@ public class PlayerServiceServant extends PlayerServicePOA {
                     Game gameToCheck = games.get(newGameID);
 
                     if (gameToCheck != null && gameToCheck.status == GameStatus.WAITING && gameToCheck.player_ids.length < 2) {
-                        System.out.println("[LOBBY] Game ID: " + newGameID + " timed out for Player Creator " + initiatingPlayerID);
+                        boolean isPlayerAloneInLobby = false;
+
+                        if (gameToCheck.player_ids.length == 1 && gameToCheck.player_ids[0] == initiatingPlayerID) {
+                            isPlayerAloneInLobby = true;
+                        }
+
+                        if (isPlayerAloneInLobby) {
+                            System.out.println("[LOBBY] Lobby (Game ID: " + newGameID + ") timed out for lobby creator " + initiatingPlayerID + ". Removing game.");
+                        }
 
                         games.remove(newGameID);
 
@@ -228,14 +236,12 @@ public class PlayerServiceServant extends PlayerServicePOA {
                             playerToGameMap.remove(pID_inLobby, newGameID);
                         }
 
-                        playerToGameMap.remove(initiatingPlayerID, newGameID);
-
                         GameCallback callback = playerCallbacks.get(initiatingPlayerID);
-
                         if (callback != null) {
                             try {
                                 callback.onError("Lobby for game " + newGameID + " timed out.");
                             } catch (Exception e) {
+                                System.err.println("[LOBBY] Error sending timeout notification to player " + initiatingPlayerID + ": " + e.getMessage());
                                 e.printStackTrace();
                             }
                         } else if (gameToCheck != null && gameToCheck.status == GameStatus.WAITING && gameToCheck.player_ids.length >= 2) {
@@ -385,6 +391,17 @@ public class PlayerServiceServant extends PlayerServicePOA {
     @Override
     public Player[] getLeaderboard(int topN) {
         return new Player[0];
+    }
+
+    @Override
+    public int getLobbyWaitTimeConfiguration() {
+        System.out.println("[CONFIG]: Client requested lobby waiting time. Sending: " + this.gameLobbyWaitingTime + "s");
+        return (int) this.gameLobbyWaitingTime;
+    }
+
+    @Override
+    public int getGameDurationConfiguration() {
+        return 0;
     }
 
     // TESTER

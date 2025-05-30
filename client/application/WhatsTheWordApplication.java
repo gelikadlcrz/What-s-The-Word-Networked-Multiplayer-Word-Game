@@ -45,13 +45,14 @@ public class WhatsTheWordApplication extends Application {
     private GameCallback gameCallback;
     private GameCallbackImpl gameCallbackImpl;
 
+
     private GameService gameService;
     private PlayerService playerService;
     private AdminService adminService;
 
     private Stage primaryStage;
     private Player currentPlayerSession;
-    private Object currentActiveController;
+    private Object activeController;
 
     public static void main(String[] args) {
         launch(args);
@@ -66,6 +67,7 @@ public class WhatsTheWordApplication extends Application {
             initializeORBAndServices();
         } catch (Exception e) {
             System.err.println("Error during ORB initialization:" + e.getMessage());
+            e.printStackTrace();
 
             Platform.runLater(() -> {
                 javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR);
@@ -73,9 +75,11 @@ public class WhatsTheWordApplication extends Application {
                 alert.setHeaderText("Application failed to start.");
                 alert.setContentText("Could not initialize ORB or connect to services: " + e.getMessage());
                 alert.showAndWait();
+                Platform.exit();
+                System.exit(1);
             });
 
-            Platform.exit();
+            throw e;
         }
     }
 
@@ -155,13 +159,17 @@ public class WhatsTheWordApplication extends Application {
         primaryStage.show();
     }
 
+    private void setActiveController(Object controller) {
+        this.activeController = controller;
+    }
+
     public void showLoginScreen() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
             Parent root = loader.load();
             PlayerLogInController controller = loader.getController();
             controller.setApplication(this);
-            this.currentActiveController = controller;
+            this.activeController = controller;
 
             Scene scene = new Scene(root);
             scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
@@ -215,7 +223,7 @@ public class WhatsTheWordApplication extends Application {
             }
 
             controller.initData(this, player);
-            this.currentActiveController = controller;
+            this.activeController = controller;
 
             Scene scene = new Scene(root);
             scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
@@ -253,13 +261,15 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
-    public void showPlayerLobby() {
+    public void showPlayerLobby(int gameID, int lobbyWaitingTimeSeconds) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLobby.fxml"));
             Parent root = loader.load();
+
             PlayerLobbyController controller = loader.getController();
-            controller.initData(this, currentPlayerSession, getPlayerService(), getGameService());
-            this.currentActiveController = controller;
+            controller.initData(this, currentPlayerSession, getPlayerService(), getGameService(), lobbyWaitingTimeSeconds);
+            controller.setLobbyGameID(gameID);
+            setActiveController(controller);
 
             Scene scene = new Scene(root);
             scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
@@ -268,6 +278,8 @@ public class WhatsTheWordApplication extends Application {
         } catch (IOException e) {
             System.err.println("Failed to load Lobby screen: " + e.getMessage());
             e.printStackTrace();
+
+            showPlayerHomepage(currentPlayerSession, null);
         }
     }
 
@@ -294,4 +306,43 @@ public class WhatsTheWordApplication extends Application {
     }
 
     // TODO CALLBACK HANDLER METHODS
+
+    /**
+     * Handler method for lobby timeout error.
+     * @param errorMessage
+     */
+    public void handleLobbyTimeout(String errorMessage) {
+        System.out.println("handleLobbyTimeout called: " + errorMessage);
+
+        if (activeController instanceof PlayerLobbyController) {
+            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
+            lobbyController.processLobbyTimeout(errorMessage);
+        } else {
+            if (currentPlayerSession != null) {
+                System.out.println("Navigating back to homepage...");
+                showPlayerHomepage(currentPlayerSession, null);
+            }
+        }
+    }
+
+    public void updateLobbyTimer(int remainingTime) {
+        if (activeController instanceof PlayerLobbyController) {
+            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
+            lobbyController.updateLobbyTimer(remainingTime);
+        }
+    }
+
+    public void handlePlayerJoinedLobby(Player player) {
+        if (activeController instanceof PlayerLobbyController) {
+            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
+            lobbyController.displayPlayerJoined(player);
+        }
+    }
+
+    public void handlePlayerLeftLobby(Player player) {
+        if (activeController instanceof PlayerLobbyController) {
+            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
+            lobbyController.displayPlayerLeft(player);
+        }
+    }
 }

@@ -5,6 +5,8 @@ import common.model.game.Game;
 import common.model.player.Player;
 import common.services.game.GameService;
 import common.services.player.PlayerService;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -16,13 +18,15 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
+/* TODO
+    - Icon loading for multiple players joining a lobby, and working UI timer countdown update
+ */
 public class PlayerLobbyController {
 
     private WhatsTheWordApplication application;
@@ -47,15 +51,16 @@ public class PlayerLobbyController {
 
     private List<ImageView> playerSlotImages;
 
-    public void initData(WhatsTheWordApplication app, Player player, PlayerService playerService, GameService gameService) {
+    private Timeline clientLobbyTimer;
+    private AtomicInteger remainingLobbyTimeSeconds;
+    private int LOBBY_MAX_WAIT_TIME_SECONDS = 10; // default; can be configured by admin to server
+
+    public void initData(WhatsTheWordApplication app, Player player, PlayerService playerService, GameService gameService, int lobbyWaitingTimeSeconds) {
         this.application = app;
         this.currentPlayer = player;
         this.playerService = playerService;
         this.gameService = gameService;
-
-        if (this.application == null || this.currentPlayer == null || this.playerService == null || this.gameService == null) {
-            System.err.println("Received null for required objects.");
-        }
+        this.LOBBY_MAX_WAIT_TIME_SECONDS = lobbyWaitingTimeSeconds;
     }
 
     public void setLobbyGameID(int gameID) {
@@ -67,6 +72,8 @@ public class PlayerLobbyController {
         }
 
         updateLobbyDisplay();
+
+        startClientLobbyTimer(LOBBY_MAX_WAIT_TIME_SECONDS);
     }
 
     public void initialize() {
@@ -81,7 +88,7 @@ public class PlayerLobbyController {
         }
 
         if (lobbyTimer != null) {
-            lobbyTimer.setText("--s");
+            lobbyTimer.setText(LOBBY_MAX_WAIT_TIME_SECONDS + "s"); // initial display
         }
 
         if (playerCountText != null) {
@@ -91,7 +98,47 @@ public class PlayerLobbyController {
         updatePlayerSlotsUI();
     }
 
+    private void startClientLobbyTimer(int totalSeconds) {
+        stopClientLobbyTimer();
+
+        remainingLobbyTimeSeconds = new AtomicInteger(totalSeconds);
+        updateLobbyTimerDisplay(remainingLobbyTimeSeconds.get());
+
+        clientLobbyTimer = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            int remaining = remainingLobbyTimeSeconds.decrementAndGet();
+            updateLobbyTimerDisplay(remaining);
+
+            if (remaining < 0) {
+                stopClientLobbyTimer();
+
+                if (lobbyStatusText != null && playersInLobbyList.size() < 2) {
+                    lobbyStatusText.setText("Waiting for server...");
+                }
+            }
+        }));
+        clientLobbyTimer.setCycleCount(Timeline.INDEFINITE);
+
+        clientLobbyTimer.play();
+    }
+
+    private void stopClientLobbyTimer() {
+        if (clientLobbyTimer != null) {
+            clientLobbyTimer.stop();
+            clientLobbyTimer = null;
+        }
+    }
+
+    public void updateLobbyTimerDisplay(int remainingSeconds) {
+        Platform.runLater(() -> {
+            if (lobbyTimer != null) {
+                lobbyTimer.setText(String.format("%ds", Math.max(0, remainingSeconds))); // Ensure non-negative
+            }
+        });
+    }
+
     public void handleBackButtonAction() {
+        stopClientLobbyTimer();
+
         if (lobbyStatusText != null) {
             lobbyStatusText.setText("Leaving lobby...");
         }
@@ -153,6 +200,45 @@ public class PlayerLobbyController {
                     playerSlotImages.get(i).setImage(activePlayerImage);
                 } else {
                     playerSlotImages.get(i).setImage(inactivePlayerImage);
+                }
+            }
+        });
+    }
+
+    public void processLobbyTimeout(String errorMessage) {
+        stopClientLobbyTimer();
+
+        Platform.runLater(() -> {
+            System.out.println("Lobby timeout processing: " + errorMessage);
+
+            if (lobbyStatusText != null) {
+                lobbyStatusText.setText("Lobby timed out. No opponent joined.");
+            }
+
+            // TODO Transfer this to a method
+            javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+            alert.setTitle("Lobby Timeout");
+            alert.setHeaderText(errorMessage);
+            alert.setContentText("You will be now returned to the homepage.");
+
+            alert.showAndWait();
+
+            if (lobbyTimer != null) {
+                lobbyTimer.setText("Lobby timeout!");
+            }
+
+            Stage currentStage = null;
+            if (backButton != null && backButton.getScene() != null) {
+                currentStage = (Stage) backButton.getScene().getWindow();
+            } else if (lobbyStatusText != null && lobbyStatusText.getScene() != null) {
+                currentStage = (Stage) lobbyStatusText.getScene().getWindow();
+            }
+
+            if (this.application != null && this.currentPlayer != null) {
+                try {
+                    this.application.showPlayerHomepage(this.currentPlayer, currentStage);
+                } catch (Exception e) {
+                    e.printStackTrace();
                 }
             }
         });

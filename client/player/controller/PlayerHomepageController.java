@@ -153,43 +153,37 @@ public class PlayerHomepageController {
         System.out.println("\nPlayer " + currentPlayer.player_id + " joining/creating a game...");
 
         Platform.runLater(() -> {
-            int gameID = -1;
-
             try {
-                gameID = playerService.joinOrCreateGame(currentPlayer.player_id);
-            } catch (GameLobbyTimeoutException e) {
-                System.err.println("GameLobbyTimeoutException: " + e.message);
-                return;
-            } catch (Exception e) {
-                System.err.println("Unexpected error: " + e.getMessage());
-                e.printStackTrace();
-                return;
-            }
+                if (application == null || application.getPlayerService() == null) {
+                    System.err.println("Application or PlayerService is not initialized in PlayerHomepageController!");
 
-            if (gameID > 0) {
-                System.out.println("Successfully joined/created a game lobby. (Game ID: " + gameID + ")");
-
-                try {
-                    FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerLobby.fxml")));
-                    Node gameContent = loader.load();
-
-                    PlayerLobbyController lobbyController = loader.getController();
-
-                    lobbyController.initData(this.application, this.currentPlayer, this.playerService, this.gameService);
-                    lobbyController.setLobbyGameID(gameID);
-
-                    if (mainPane != null) {
-                        mainPane.getChildren().clear();
-                        mainPane.getChildren().add(gameContent);
-                    } else {
-                        System.err.println("mainPane is null. Cannot display lobby.");
-                    }
-                } catch (IOException e) {
-                    System.err.print("Failed to load PlayerLobby.fxml: " + e.getMessage());
-                    e.printStackTrace();
+                    return;
                 }
-            } else {
-                System.err.println("Join or Create Game call failed.");
+                if (currentPlayer == null) {
+                    System.err.println("CurrentPlayer is not initialized in PlayerHomepageController!");
+                    return;
+                }
+
+                // get time config
+                int lobbyWaitTimeSeconds = application.getPlayerService().getLobbyWaitTimeConfiguration();
+                System.out.println("Fetched lobbyWaitTimeSeconds from server: " + lobbyWaitTimeSeconds);
+
+                // join game
+                int gameID = application.getPlayerService().joinOrCreateGame(currentPlayer.player_id);
+                System.out.println("Server returned gameID: " + gameID);
+
+                if (gameID > 0) {
+                    System.out.println("Successfully joined/created game lobby (Game ID: " + gameID + "). Transitioning to lobby screen...");
+                    application.showPlayerLobby(gameID, lobbyWaitTimeSeconds);
+                } else {
+                    System.err.println("Failed to join or create game. Server returned gameID: " + gameID);
+                }
+
+            } catch (GameLobbyTimeoutException e) {
+                System.err.println("GameLobbyTimeoutException from server: " + e.message);
+            } catch (Exception e) {
+                System.err.println("Unexpected error during join/create game process: " + e.getMessage());
+                e.printStackTrace();
             }
         });
     }
