@@ -173,28 +173,83 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
+    // TODO cleanup
     public void showPlayerHomepage(Player player, Stage previousStage) {
+        if (player == null) {
+            System.err.println("Player is null. Navigating back to login.");
+
+            if (previousStage != null && previousStage != primaryStage && previousStage.isShowing()) {
+                previousStage.close();
+            }
+
+            showLoginScreen();
+            return;
+        }
+
+        this.currentPlayerSession = player;
+
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerHomepage.fxml"));
+
+            if (loader.getLocation() == null) {
+                System.err.println("PlayerHomepage.fxml NOT FOUND.");
+
+                if (previousStage != null && previousStage != primaryStage && previousStage.isShowing()) {
+                    previousStage.close();
+                }
+
+                showLoginScreen();
+                return;
+            }
+
             Parent root = loader.load();
             PlayerHomepageController controller = loader.getController();
+
+            if (controller == null) {
+                if (previousStage != null && previousStage != primaryStage && previousStage.isShowing()) {
+                    previousStage.close();
+                }
+
+                showLoginScreen();
+                return;
+            }
+
             controller.initData(this, player);
             this.currentActiveController = controller;
 
             Scene scene = new Scene(root);
             scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
 
-            if (previousStage != null) {
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("What's The Word? - " + player.username);
+
+            if (!primaryStage.isShowing()) {
+                primaryStage.show();
+            }
+
+            primaryStage.toFront();
+
+            if (previousStage != null && previousStage != primaryStage && previousStage.isShowing()) {
                 previousStage.close();
             }
 
-            primaryStage.setScene(scene);
-            primaryStage.setTitle("What's The Word? - " + player.username);
-            primaryStage.show();
-            primaryStage.toFront();
         } catch (IOException e) {
             System.err.println("Failed to load Homepage screen: " + e.getMessage());
             e.printStackTrace();
+
+            if (previousStage != null && previousStage != primaryStage && previousStage.isShowing()) {
+                previousStage.close();
+            }
+
+            showLoginScreen();
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            if (previousStage != null && previousStage != primaryStage && previousStage.isShowing()) {
+                previousStage.close();
+            }
+
+            showLoginScreen();
         }
     }
 
@@ -221,9 +276,7 @@ public class WhatsTheWordApplication extends Application {
 
     }
 
-    // Getters for services since lookup is initialized on this class
-    // para mga eto gagamitin as long as kasama itong application class na constructor sa controllers
-    // REFER TO PlayerLoginController
+    // GETTERS FOR SERVICES
     public GameService getGameService() {
         return gameService;
     }
@@ -240,4 +293,5 @@ public class WhatsTheWordApplication extends Application {
         return gameCallback;
     }
 
+    // TODO CALLBACK HANDLER METHODS
 }

@@ -52,24 +52,37 @@ public class PlayerHomepageController {
 
     private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
 
+    // TODO cleanup
     @FXML
     public void initialize() {
-        dropShadow.setRadius(0);
-        setupButtons();
+        try {
+            dropShadow.setRadius(0);
+            setupButtons();
+        } catch (Exception e) {
+            System.err.println("CRITICAL ERROR in PlayerHomepageController.initialize(): " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     public void initData(WhatsTheWordApplication application, Player player) {
-        if (application == null || player == null) {
-            throw new IllegalArgumentException("Application and player cannot be null");
+        try {
+            if (application == null || player == null) {
+                throw new IllegalArgumentException("Application and player cannot be null");
+            }
+
+            this.application = application;
+            this.playerService = application.getPlayerService();
+            this.gameService = application.getGameService();
+            this.gameCallback = application.getGameCallback();
+            this.currentPlayer = player;
+
+            updateUI();
+
+            System.out.println("Initializing data for Player " + player.username + "...");
+        } catch (Exception e) {
+            System.err.println("Error in initializing data at PlayerHomepageController");
+            e.printStackTrace();
         }
-
-        this.application = application;
-        this.playerService = application.getPlayerService();
-        this.gameService = application.getGameService();
-        this.gameCallback = application.getGameCallback();
-        this.currentPlayer = player;
-
-        updateUI();
     }
 
     // TODO When coming from a different view (not directly from login -> player homepage,
@@ -137,7 +150,7 @@ public class PlayerHomepageController {
      *  b. Create a new game lobby (if no game lobbies are found)
      */
     private void handleJoinGameButton() {
-        System.out.println("Player " + currentPlayer.player_id + " joining/creating a game...");
+        System.out.println("\nPlayer " + currentPlayer.player_id + " joining/creating a game...");
 
         Platform.runLater(() -> {
             int gameID = -1;
@@ -154,7 +167,7 @@ public class PlayerHomepageController {
             }
 
             if (gameID > 0) {
-                System.out.println("Successfully joined/created a game lobby. Game ID: " + gameID);
+                System.out.println("Successfully joined/created a game lobby. (Game ID: " + gameID + ")");
 
                 try {
                     FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerLobby.fxml")));

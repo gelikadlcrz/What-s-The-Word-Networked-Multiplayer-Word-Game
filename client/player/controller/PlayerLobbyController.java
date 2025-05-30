@@ -60,7 +60,7 @@ public class PlayerLobbyController {
 
     public void setLobbyGameID(int gameID) {
         this.currentGameID = gameID;
-        System.out.println("Lobby/Game ID: " + gameID);
+        System.out.println("Currently in lobby (Game ID: " + gameID + ")");
 
         if (currentPlayer != null && !isPlayerInLocalList(currentPlayer.player_id)) {
             playersInLobbyList.add(currentPlayer);
@@ -100,7 +100,7 @@ public class PlayerLobbyController {
             if (this.currentGameID > 0) {
                 try {
                     gameService.leaveGame(this.currentGameID, this.currentPlayer.player_id);
-                    System.out.println("Successfully left game: " + this.currentGameID);
+                    System.out.println("\nSuccessfully left lobby (Game ID: " + this.currentGameID + ")");
                 } catch (Exception e) {
                     System.err.println("Error leaving game: " + this.currentGameID);
                     e.printStackTrace();

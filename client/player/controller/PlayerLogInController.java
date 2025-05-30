@@ -1,9 +1,11 @@
 package player.controller;
 
 import application.WhatsTheWordApplication;
+import common.exceptions.IsLoggedInException;
 import common.model.player.Player;
 import common.services.game.GameCallback;
 import common.services.player.PlayerService;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -54,19 +56,49 @@ public class PlayerLogInController {
             return;
         }
 
-        try {
-            Player player = playerService.login(username, password, gameCallback);
+        final Stage currentLoginStage = (Stage) loginButton.getScene().getWindow();
 
-            if (player != null) {
-                loadHomepage(player);
-            } else {
-                errorLabel.setText("Invalid username or password");
-            }
-
-            System.out.println("Player " + username + " has logged in.");
-        } catch (Exception e) {
-            handleLoginError(e);
+        if (currentLoginStage == null) {
+            System.err.println("Could not get login stage. Aborting login.");
+            Platform.runLater(() -> {
+                errorLabel.setText("UI Error. Please restart.");
+                loginButton.setDisable(false);
+            });
+            return;
         }
+
+        loginButton.setDisable(true);
+
+        new Thread(() -> {
+            try {
+                Player player = playerService.login(username, password, gameCallback);
+                System.out.println("\nPlayer " + username + " has logged in.");
+
+                Platform.runLater(() -> {
+                    loginButton.setDisable(false);
+
+                    if (player != null && player.player_id > 0) {
+                        loadHomepage(player, currentLoginStage);
+                    } else {
+                        errorLabel.setText("Invalid username or password.");
+                    }
+                });
+
+            } catch (IsLoggedInException ilie) {
+                System.err.println("IsLoggedInException: " + ilie.message);
+                Platform.runLater(() -> {
+                    loginButton.setDisable(false);
+                    errorLabel.setText("Login Failed: " + ilie.message);
+                    ilie.printStackTrace();
+                });
+            } catch (Exception e) {
+                e.printStackTrace();
+                Platform.runLater(() -> {
+                    loginButton.setDisable(false);
+                    handleLoginError(e);
+                });
+            }
+        }).start();
     }
 
     @FXML
@@ -92,27 +124,32 @@ public class PlayerLogInController {
         }
     }
 
-    private void loadHomepage(Player player) {
+    private void loadHomepage(Player player, Stage stageToClose) {
+        if (application == null) { // null check for application instance
+            System.err.println("Application is null. Cannot load homepage.");
+            handleLoginError(new IllegalStateException("Application context instance not set."));
+            return;
+        }
+
+        if (player == null) { // null check for player instance
+            System.err.println("Player data is null. Cannot load homepage.");
+            handleLoginError(new IllegalStateException("Player data missing after login."));
+            return;
+        }
+
         try {
-            Stage currentStage = (Stage) loginButton.getScene().getWindow();
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerHomepage.fxml"));
-            Parent root = loader.load();
-
-            PlayerHomepageController controller = loader.getController();
-            controller.initData(application, player);
-
-            Stage stage = new Stage();
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/styles/Player.css")).toExternalForm());
-            stage.setScene(scene);
-            stage.setTitle("What's The Word? - " + player.username);
-            stage.setResizable(false);
-            stage.setMinWidth(900);
-            stage.setMinHeight(600);
-            stage.show();
-
-            currentStage.close();
-        } catch (IOException e) {
+            Platform.runLater(() -> {
+                try {
+                    application.showPlayerHomepage(player, stageToClose);
+                } catch (Exception e) {
+                    System.err.println("Error transitioning to homepage...");
+                    e.printStackTrace();
+                    handleLoginError(e);
+                }
+            });
+        } catch (Exception e) {
+            System.err.println("Error transitioning to homepage...");
+            e.printStackTrace();
             handleLoginError(e);
         }
     }

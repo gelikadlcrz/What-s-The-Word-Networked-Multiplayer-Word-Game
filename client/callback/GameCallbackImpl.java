@@ -6,6 +6,9 @@ import common.model.game.GameRound;
 import common.model.game.GuessResult;
 import common.model.player.Player;
 import common.services.game.GameCallbackPOA;
+import javafx.application.Platform;
+
+import java.util.Arrays;
 
 public class GameCallbackImpl extends GameCallbackPOA {
 

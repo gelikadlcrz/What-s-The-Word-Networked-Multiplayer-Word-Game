@@ -95,12 +95,13 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
             loggedInPlayers.put(storedPlayer.player_id, true);
 
+            System.out.println("\n[LOGIN] Player " + username + " has logged in.");
+
             if (callback != null) {
                 playerCallbacks.put(storedPlayer.player_id, callback);
-                System.out.println("Callback for Player ID: " + storedPlayer.player_id + " registered.");
+                System.out.println("[LOGIN] Callback for Player " + storedPlayer.player_id + " has been registered.");
             }
 
-            System.out.println("\nPlayer " + username + " has logged in.");
             return returnPlayer;
 
         } catch (AuthenticationFailedException | IsLoggedInException e) {
@@ -119,7 +120,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     @Override
     public int joinOrCreateGame(int player_id) throws GameLobbyTimeoutException {
-        System.out.println("Player " + player_id + " attempting to join/create game.");
+        System.out.println("\n[LOBBY] Player " + player_id + " attempting to join/create game.");
 
         if (!loggedInPlayers.getOrDefault(player_id, false)) {
             System.err.println("Player " + player_id + " is not logged in.");
@@ -194,7 +195,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 }
             }
 
-            System.out.println("No games with WAITING status. Creating new game lobby for: " + playerDetails.username);
+            System.out.println("[LOBBY] No active game lobby found. Creating new game lobby for: " + playerDetails.username);
 
             final int newGameID = game_idCounter.getAndIncrement();
             Game newGame = new Game();
@@ -210,7 +211,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             games.put(newGameID, newGame);
             playerToGameMap.put(player_id, newGameID);
 
-            System.out.println("Player " + playerDetails.username + "created game lobby: " + newGameID);
+            System.out.println("[LOBBY] Player " + playerDetails.username + " successfully created game lobby with Game ID: " + newGameID);
 
             final int initiatingPlayerID = player_id;
 
@@ -219,7 +220,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                     Game gameToCheck = games.get(newGameID);
 
                     if (gameToCheck != null && gameToCheck.status == GameStatus.WAITING && gameToCheck.player_ids.length < 2) {
-                        System.out.println("Game Lobby: " + newGameID + " timed out for creator " + initiatingPlayerID);
+                        System.out.println("[LOBBY] Game ID: " + newGameID + " timed out for Player Creator " + initiatingPlayerID);
 
                         games.remove(newGameID);
 
@@ -245,7 +246,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 }
             }, this.gameLobbyWaitingTime, TimeUnit.SECONDS);
 
-            System.out.println("Game lobby timer started for game: " + newGameID + ": " + this.gameLobbyWaitingTime + "s.");
+            System.out.println("[LOBBY] Game lobby timer started for Game ID: " + newGameID + " (" + this.gameLobbyWaitingTime + "s)");
 
             return newGameID;
         }
@@ -253,7 +254,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     // Helper method for leaveGame() from GameService
     public void leaveGameInternal(int game_id, int player_id) throws Exception {
-        System.out.println("Player " + player_id + " attempting to leave game: " + game_id);
+        System.out.println("[LEAVE GAME] Player " + player_id + " attempting to leave game: " + game_id);
 
         if (!loggedInPlayers.getOrDefault(player_id, false)) {
             System.err.println("Player " + player_id + " is not logged in.");
@@ -285,11 +286,11 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
             playerToGameMap.remove(player_id);
 
-            System.out.println("Player " + playerDetails.username + " left game: " + game_id);
+            System.out.println("[LEAVE GAME] Player " + playerDetails.username + " has left the game.");
 
             if (game.status == GameStatus.WAITING) {
                 if (game.player_ids.length == 0) {
-                    System.out.println("Game " + game_id + " has no players left. Removing game.");
+                    System.out.println("[LEAVE GAME] Game lobby (Game ID = " + game_id + ") has no players left. Discarding game lobby...");
                     games.remove(game_id);
                 } else {
                     for (int remainingPlayerId : game.player_ids) {
