@@ -38,7 +38,7 @@ public class PlayerHomepageController {
     @FXML private ImageView joinGameButton;
     @FXML private ImageView topUsersButton;
     @FXML private ImageView profileButton;
-    @FXML private ImageView settingButton;
+    @FXML private ImageView exitButton;
 
     @FXML private Label usernameHomeLabel;
     @FXML private Label helloLabel; // Added from FXML
@@ -128,8 +128,8 @@ public class PlayerHomepageController {
         });
 
         // Settings Button
-        setupButtonAnimation(settingButton);
-        settingButton.setOnMouseClicked(event -> {
+        setupButtonAnimation(exitButton);
+        exitButton.setOnMouseClicked(event -> {
             try {
                 // TODO Go to admin login if the the client is currently a player
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
