@@ -1,10 +1,10 @@
 package callback;
 
 import application.WhatsTheWordApplication;
-import common.model.game.Game;
+import common.model.game.GameModel;
 import common.model.game.GameRound;
 import common.model.game.GuessResult;
-import common.model.player.Player;
+import common.model.player.PlayerModel;
 import common.services.game.GameCallbackPOA;
 import javafx.application.Platform;
 
@@ -19,12 +19,12 @@ public class GameCallbackImpl extends GameCallbackPOA {
     }
 
     @Override
-    public void onGameStart(Game game) {
+    public void onGameStart(GameModel game) {
 
     }
 
     @Override
-    public void onGameEnd(Game game, Player winner) {
+    public void onGameEnd(GameModel game, PlayerModel winner) {
 
     }
 
@@ -34,17 +34,17 @@ public class GameCallbackImpl extends GameCallbackPOA {
     }
 
     @Override
-    public void onRoundEnd(GameRound roundDetails, Player roundWinnerDetails) {
+    public void onRoundEnd(GameRound roundDetails, PlayerModel roundWinnerDetails) {
 
     }
 
     @Override
-    public void onPlayerJoined(Player player) {
+    public void onPlayerJoined(PlayerModel player) {
 
     }
 
     @Override
-    public void onPlayerLeft(Player player) {
+    public void onPlayerLeft(PlayerModel player) {
 
     }
 

@@ -2,15 +2,15 @@ package servant;
 
 import common.exceptions.AuthenticationFailedException;
 import common.exceptions.InvalidInputException;
-import common.model.admin.Admin;
-import common.model.game.Game;
-import common.model.player.Player;
+import common.model.admin.AdminModel;
+import common.model.game.GameModel;
+import common.model.player.PlayerModel;
 import common.services.admin.AdminServicePOA;
 
 public class AdminServiceServant extends AdminServicePOA {
 
     @Override
-    public Admin login(String username, String password) throws AuthenticationFailedException {
+    public AdminModel login(String username, String password) throws AuthenticationFailedException {
         return null;
     }
 
@@ -20,23 +20,23 @@ public class AdminServiceServant extends AdminServicePOA {
     }
 
     @Override
-    public Player createPlayer(String username, String password) throws InvalidInputException {
+    public PlayerModel createPlayer(String username, String password) throws InvalidInputException {
         return null;
     }
 
     @Override
-    public Player getPlayerDetails(int playerId) {
+    public PlayerModel getPlayerDetails(int playerId) {
         return null;
     }
 
     @Override
-    public Player[] getAllPlayers() {
-        return new Player[0];
+    public PlayerModel[] getAllPlayers() {
+        return new PlayerModel[0];
     }
 
     @Override
-    public Player[] searchPlayers(String username) {
-        return new Player[0];
+    public PlayerModel[] searchPlayers(String username) {
+        return new PlayerModel[0];
     }
 
     @Override
@@ -70,7 +70,7 @@ public class AdminServiceServant extends AdminServicePOA {
     }
 
     @Override
-    public Game[] getGameHistory() {
-        return new Game[0];
+    public GameModel[] getGameHistory() {
+        return new GameModel[0];
     }
 }

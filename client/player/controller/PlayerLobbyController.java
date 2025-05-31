@@ -1,8 +1,8 @@
 package player.controller;
 
 import application.WhatsTheWordApplication;
-import common.model.game.Game;
-import common.model.player.Player;
+import common.model.game.GameModel;
+import common.model.player.PlayerModel;
 import common.services.game.GameService;
 import common.services.player.PlayerService;
 import javafx.animation.KeyFrame;
@@ -30,13 +30,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PlayerLobbyController {
 
     private WhatsTheWordApplication application;
-    private Player currentPlayer;
+    private PlayerModel currentPlayer;
     private PlayerService playerService;
     private GameService gameService;
     private int currentGameID = -1;
 
     private final int MAX_PLAYERS_IN_LOBBY = 5;
-    private final List<Player> playersInLobbyList = new ArrayList<>();
+    private final List<PlayerModel> playersInLobbyList = new ArrayList<>();
 
     @FXML private Text lobbyStatusText;
     @FXML private Text lobbyTimer;
@@ -55,7 +55,7 @@ public class PlayerLobbyController {
     private AtomicInteger remainingLobbyTimeSeconds;
     private int LOBBY_MAX_WAIT_TIME_SECONDS = 10; // default; can be configured by admin to server
 
-    public void initData(WhatsTheWordApplication app, Player player, PlayerService playerService, GameService gameService, int lobbyWaitingTimeSeconds) {
+    public void initData(WhatsTheWordApplication app, PlayerModel player, PlayerService playerService, GameService gameService, int lobbyWaitingTimeSeconds) {
         this.application = app;
         this.currentPlayer = player;
         this.playerService = playerService;
@@ -248,15 +248,15 @@ public class PlayerLobbyController {
         return playersInLobbyList.stream().anyMatch(p -> p.player_id == playerId);
     }
 
-    public void displayPlayerJoined(Player joinedPlayer) {
+    public void displayPlayerJoined(PlayerModel joinedPlayer) {
         // TODO: Implement UI when another player joins the lobby
     }
 
-    public void displayPlayerLeft(Player leftPlayer) {
+    public void displayPlayerLeft(PlayerModel leftPlayer) {
         // TODO: Implement UI update when player leaves lobby
     }
 
-    public void displayGameStarting(Game gameDetails) {
+    public void displayGameStarting(GameModel gameDetails) {
         // TODO: Implement UI changes when game is starting (wag muna agad agad siguro)
     }
 

@@ -1,8 +1,9 @@
+// NOTE: HAD TO RENAME Player reference classes to PlayerModel, Admin to AdminModel, Game to GameModel
 module common {
 
     module model {
         module player {
-            struct Player {
+            struct PlayerModel {
                 long player_id;
                 string username;
                 string password;
@@ -33,7 +34,7 @@ module common {
                 long roundWinner_id; // Maybe use a negative value if there is no winner
             };
 
-            struct Game {
+            struct GameModel {
                 long game_id;
                 sequence<long> player_ids;
                 long gameRoundDuration;
@@ -46,7 +47,7 @@ module common {
         };
 
         module admin {
-            struct Admin {
+            struct AdminModel {
                 long admin_id;
                 string username;
                 string password;
@@ -73,23 +74,23 @@ module common {
     };
 
     module services {
-        typedef sequence<common::model::game::Game> GameSequence;
-        typedef sequence<common::model::player::Player> PlayerSequence;
+        typedef sequence<common::model::game::GameModel> GameSequence;
+        typedef sequence<common::model::player::PlayerModel> PlayerSequence;
 
         module game {
 
             interface GameCallback {
                 // Game
-                void onGameStart(in model::game::Game game);
-                void onGameEnd(in model::game::Game game, in common::model::player::Player winner);
+                void onGameStart(in model::game::GameModel game);
+                void onGameEnd(in model::game::GameModel game, in common::model::player::PlayerModel winner);
 
                 // Round
                 void onRoundStart(in long roundNumber, in long gameDuration);
-                void onRoundEnd(in model::game::GameRound roundDetails, in common::model::player::Player roundWinnerDetails);
+                void onRoundEnd(in model::game::GameRound roundDetails, in common::model::player::PlayerModel roundWinnerDetails);
 
                 // Player actions
-                void onPlayerJoined(in common::model::player::Player player);
-                void onPlayerLeft(in common::model::player::Player player);
+                void onPlayerJoined(in common::model::player::PlayerModel player);
+                void onPlayerLeft(in common::model::player::PlayerModel player);
 
                 // Guessing game state
                 void onPlayerGuess(in model::game::GuessResult guessResult); // NOTE: GuessResult has player_id
@@ -115,7 +116,7 @@ module common {
         module player {
             interface PlayerService {
                 // Login player
-                common::model::player::Player login(in string username, in string password, in game::GameCallback callback)
+                common::model::player::PlayerModel login(in string username, in string password, in game::GameCallback callback)
                 raises (common::exceptions::AuthenticationFailedException, common::exceptions::IsLoggedInException);
 
                 // Logout player
@@ -136,16 +137,16 @@ module common {
         module admin {
             interface AdminService {
                 // Login admin
-                common::model::admin::Admin login(in string username, in string password) raises (common::exceptions::AuthenticationFailedException);
+                common::model::admin::AdminModel login(in string username, in string password) raises (common::exceptions::AuthenticationFailedException);
 
                 // Logout admin
                 boolean logoutAdmin(in long admin_id);
 
                 // Create new player
-                common::model::player::Player createPlayer(in string username, in string password) raises (common::exceptions::InvalidInputException);
+                common::model::player::PlayerModel createPlayer(in string username, in string password) raises (common::exceptions::InvalidInputException);
 
                 // Read player details
-                common::model::player::Player getPlayerDetails(in long playerId);
+                common::model::player::PlayerModel getPlayerDetails(in long playerId);
 
                 // Get all registered players
                 PlayerSequence getAllPlayers();

@@ -3,10 +3,10 @@ package servant;
 import common.exceptions.AuthenticationFailedException;
 import common.exceptions.GameLobbyTimeoutException;
 import common.exceptions.IsLoggedInException;
-import common.model.game.Game;
+import common.model.game.GameModel;
 import common.model.game.GameRound;
 import common.model.game.GameStatus;
-import common.model.player.Player;
+import common.model.player.PlayerModel;
 import common.services.game.GameCallback;
 import common.services.player.PlayerServicePOA;
 
@@ -21,14 +21,14 @@ import java.util.stream.Collectors;
 public class PlayerServiceServant extends PlayerServicePOA {
 
     // Instance variables for managing player and game sessions
-    private final Map<String, Player> registeredPlayersByUsername; // Key = username, value = Player
-    private final Map<Integer, Player> registeredPlayersByID;
+    private final Map<String, PlayerModel> registeredPlayersByUsername; // Key = username, value = Player
+    private final Map<Integer, PlayerModel> registeredPlayersByID;
     private final Map<Integer, Boolean> loggedInPlayers;
     private final Map<Integer, GameCallback> playerCallbacks;
     private final AtomicInteger player_idCounter;
 
     // Instance variables for lobbies and active games (WAITING or IN_PROGRESS)
-    private final Map<Integer, Game> games;
+    private final Map<Integer, GameModel> games;
     private final Map<Integer, Integer> playerToGameMap;
     private final AtomicInteger game_idCounter;
     private long gameLobbyWaitingTime; // 10s default
@@ -61,7 +61,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     @Override
-    public Player login(String username, String password, GameCallback callback) throws AuthenticationFailedException, IsLoggedInException {
+    public PlayerModel login(String username, String password, GameCallback callback) throws AuthenticationFailedException, IsLoggedInException {
         try {
             if (username == null || password == null) {
                 System.out.println("Username or password cannot be empty.");
@@ -69,7 +69,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
 
             String usernameInput = username.trim();
-            Player storedPlayer = registeredPlayersByUsername.get(usernameInput);
+            PlayerModel storedPlayer = registeredPlayersByUsername.get(usernameInput);
 
             if (storedPlayer == null) {
                 System.out.println("Login failed - user not found: " + usernameInput);
@@ -86,7 +86,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 throw new IsLoggedInException("User " + usernameInput + " is currently logged in.");
             }
 
-            Player returnPlayer = new Player(
+            PlayerModel returnPlayer = new PlayerModel(
                     storedPlayer.player_id,
                     storedPlayer.username,
                     "",
@@ -137,7 +137,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
         Integer existingGameID = playerToGameMap.get(player_id);
 
         if (existingGameID != null) {
-            Game existingGame = games.get(existingGameID);
+            GameModel existingGame = games.get(existingGameID);
 
             if (existingGame != null) {
                 if (existingGame.status == GameStatus.WAITING) {
@@ -150,7 +150,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
         }
 
-        Player playerDetails = registeredPlayersByID.get(player_id);
+        PlayerModel playerDetails = registeredPlayersByID.get(player_id);
 
          if (playerDetails == null) {
             System.err.println("Player " + player_id + " details not found.");
@@ -158,7 +158,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
         }
 
         synchronized (games) {
-            for (Game waitingGame : games.values()) {
+            for (GameModel waitingGame : games.values()) {
                 if (waitingGame.status == GameStatus.WAITING && waitingGame.player_ids.length < 2) {
                     List<Integer> pIDs = new ArrayList<>(Arrays.stream(waitingGame.player_ids).boxed().collect(Collectors.toList()));
 
@@ -198,7 +198,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             System.out.println("[LOBBY] No active game lobby found. Creating new game lobby for: " + playerDetails.username);
 
             final int newGameID = game_idCounter.getAndIncrement();
-            Game newGame = new Game();
+            GameModel newGame = new GameModel();
             newGame.game_id = newGameID;
             newGame.player_ids = new int[]{player_id};
             newGame.status = GameStatus.WAITING;
@@ -217,7 +217,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
             gameTimersScheduler.schedule(() -> {
                 synchronized (games) {
-                    Game gameToCheck = games.get(newGameID);
+                    GameModel gameToCheck = games.get(newGameID);
 
                     if (gameToCheck != null && gameToCheck.status == GameStatus.WAITING && gameToCheck.player_ids.length < 2) {
                         boolean isPlayerAloneInLobby = false;
@@ -267,7 +267,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not logged in.");
         }
 
-        Game game = games.get(game_id);
+        GameModel game = games.get(game_id);
         if (game == null) {
             System.err.println("Game " + game_id + " not found.");
             throw new Exception("Game " + game_id + " not found.");
@@ -279,7 +279,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not in game " + game_id);
         }
 
-        Player playerDetails = registeredPlayersByID.get(player_id);
+        PlayerModel playerDetails = registeredPlayersByID.get(player_id);
         if (playerDetails == null) {
             System.err.println("Player " + player_id + " details not found.");
             throw new org.omg.CORBA.INTERNAL("Player details not found for player " + player_id);
@@ -323,7 +323,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
                     System.out.println("Player " + winnerId + " wins game " + game_id + " by default (opponent left)");
 
-                    Player winnerPlayer = registeredPlayersByID.get(winnerId);
+                    PlayerModel winnerPlayer = registeredPlayersByID.get(winnerId);
 
                     GameCallback winnerCallback = playerCallbacks.get(winnerId);
                     if (winnerCallback != null && winnerPlayer != null) {
@@ -357,7 +357,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     // Helper method for joinOrCreateGame()
-    private void startGameLogic(Game game) {
+    private void startGameLogic(GameModel game) {
         System.out.println("Starting game: " + game.game_id);
 
         if (game.status != GameStatus.WAITING || game.player_ids.length < 2) {
@@ -389,8 +389,8 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     @Override
-    public Player[] getLeaderboard(int topN) {
-        return new Player[0];
+    public PlayerModel[] getLeaderboard(int topN) {
+        return new PlayerModel[0];
     }
 
     @Override
@@ -406,7 +406,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     // TESTER
     private void testPlayer(String username, String password) {
-        Player player = new Player();
+        PlayerModel player = new PlayerModel();
         player.player_id = player_idCounter.getAndIncrement();
         player.username = username;
         player.password = password;

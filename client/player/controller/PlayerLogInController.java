@@ -2,7 +2,7 @@ package player.controller;
 
 import application.WhatsTheWordApplication;
 import common.exceptions.IsLoggedInException;
-import common.model.player.Player;
+import common.model.player.PlayerModel;
 import common.services.game.GameCallback;
 import common.services.player.PlayerService;
 import javafx.application.Platform;
@@ -71,7 +71,7 @@ public class PlayerLogInController {
 
         new Thread(() -> {
             try {
-                Player player = playerService.login(username, password, gameCallback);
+                PlayerModel player = playerService.login(username, password, gameCallback);
                 System.out.println("\nPlayer " + username + " has logged in.");
 
                 Platform.runLater(() -> {
@@ -124,7 +124,7 @@ public class PlayerLogInController {
         }
     }
 
-    private void loadHomepage(Player player, Stage stageToClose) {
+    private void loadHomepage(PlayerModel player, Stage stageToClose) {
         if (application == null) { // null check for application instance
             System.err.println("Application is null. Cannot load homepage.");
             handleLoginError(new IllegalStateException("Application context instance not set."));

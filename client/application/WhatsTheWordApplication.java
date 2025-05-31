@@ -1,8 +1,8 @@
 package application;
 
 import callback.GameCallbackImpl;
-import common.model.game.Game;
-import common.model.player.Player;
+import common.model.game.GameModel;
+import common.model.player.PlayerModel;
 import common.services.admin.AdminService;
 import common.services.admin.AdminServiceHelper;
 import common.services.game.GameCallback;
@@ -51,7 +51,7 @@ public class WhatsTheWordApplication extends Application {
     private AdminService adminService;
 
     private Stage primaryStage;
-    private Player currentPlayerSession;
+    private PlayerModel currentPlayerSession;
     private Object activeController;
 
     public static void main(String[] args) {
@@ -182,7 +182,7 @@ public class WhatsTheWordApplication extends Application {
     }
 
     // TODO cleanup
-    public void showPlayerHomepage(Player player, Stage previousStage) {
+    public void showPlayerHomepage(PlayerModel player, Stage previousStage) {
         if (player == null) {
             System.err.println("Player is null. Navigating back to login.");
 
@@ -284,7 +284,7 @@ public class WhatsTheWordApplication extends Application {
     }
 
     // TODO To be implemented once game UI is finished
-    public void showPlayerGameScreen(Game gameDetails) { // currentPlayerSession is used internally
+    public void showPlayerGameScreen(GameModel gameDetails) { // currentPlayerSession is used internally
 
     }
 
@@ -332,14 +332,14 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
-    public void handlePlayerJoinedLobby(Player player) {
+    public void handlePlayerJoinedLobby(PlayerModel player) {
         if (activeController instanceof PlayerLobbyController) {
             PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
             lobbyController.displayPlayerJoined(player);
         }
     }
 
-    public void handlePlayerLeftLobby(Player player) {
+    public void handlePlayerLeftLobby(PlayerModel player) {
         if (activeController instanceof PlayerLobbyController) {
             PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
             lobbyController.displayPlayerLeft(player);

@@ -7,8 +7,7 @@
 <?import javafx.scene.shape.*?>
 <?import javafx.scene.text.*?>
 
-
-<AnchorPane fx:id="root" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerHomepageController">
+<AnchorPane fx:id="root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerHomepageController">
    <children>
       <AnchorPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css">
          <children>
@@ -57,9 +56,9 @@
                                           <Insets right="2.0" />
                                        </HBox.margin>
                                     </ImageView>
-                                    <ImageView fx:id="settingButton" fitHeight="78.0" fitWidth="103.0" pickOnBounds="true" preserveRatio="true">
+                                    <ImageView fx:id="exitButton" fitHeight="78.0" fitWidth="103.0" pickOnBounds="true" preserveRatio="true">
                                        <image>
-                                          <Image url="@../../assets/settingBtnImage.png" />
+                                          <Image url="@../../assets/exitBtnImage.png" />
                                        </image>
                                        <HBox.margin>
                                           <Insets left="2.0" />

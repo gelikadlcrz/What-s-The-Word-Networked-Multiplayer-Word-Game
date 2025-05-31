@@ -2,7 +2,7 @@ package player.controller;
 
 import application.WhatsTheWordApplication;
 import common.exceptions.GameLobbyTimeoutException;
-import common.model.player.Player;
+import common.model.player.PlayerModel;
 import common.services.game.GameCallback;
 import common.services.game.GameService;
 import common.services.player.PlayerService;
@@ -48,7 +48,7 @@ public class PlayerHomepageController {
     private PlayerService playerService;
     private GameService gameService;
     private GameCallback gameCallback;
-    private Player currentPlayer;
+    private PlayerModel currentPlayer;
 
     private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
 
@@ -64,7 +64,7 @@ public class PlayerHomepageController {
         }
     }
 
-    public void initData(WhatsTheWordApplication application, Player player) {
+    public void initData(WhatsTheWordApplication application, PlayerModel player) {
         try {
             if (application == null || player == null) {
                 throw new IllegalArgumentException("Application and player cannot be null");
@@ -131,7 +131,7 @@ public class PlayerHomepageController {
         setupButtonAnimation(exitButton);
         exitButton.setOnMouseClicked(event -> {
             try {
-                // TODO Go to admin login if the the client is currently a player
+                // TODO Go to login page not admin homepage
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
                 Parent root = loader.load();
                 Stage stage = new Stage();
