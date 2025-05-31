@@ -195,12 +195,45 @@ public class PlayerLobbyController {
             Image activePlayerImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/assets/naviHead.png")));
             Image inactivePlayerImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/assets/naviHeadGrey.png")));
 
-            for (int i = 0; i < playerSlotImages.size(); i++) {
-                if (i < playersInLobbyList.size()) {
-                    playerSlotImages.get(i).setImage(activePlayerImage);
-                } else {
-                    playerSlotImages.get(i).setImage(inactivePlayerImage);
-                }
+            naviImageOne.setImage(inactivePlayerImage);
+            naviImageTwo.setImage(inactivePlayerImage);
+            naviImageThree.setImage(inactivePlayerImage);
+            naviImageFour.setImage(inactivePlayerImage);
+            naviImageFive.setImage(inactivePlayerImage);
+
+            int players = playersInLobbyList.size();
+            switch (players){
+                case 1 : naviImageOne.setImage(activePlayerImage);
+                    playerCountText.setText("1/5");
+                    break;
+                case 2:
+                    naviImageOne.setImage(activePlayerImage);
+                    naviImageTwo.setImage(activePlayerImage);
+                    playerCountText.setText("2/5");
+                    break;
+                case 3:
+                    naviImageOne.setImage(activePlayerImage);
+                    naviImageTwo.setImage(activePlayerImage);
+                    naviImageThree.setImage(activePlayerImage);
+                    playerCountText.setText("3/5");
+                    break;
+                case 4:
+                    naviImageOne.setImage(activePlayerImage);
+                    naviImageTwo.setImage(activePlayerImage);
+                    naviImageThree.setImage(activePlayerImage);
+                    naviImageFour.setImage(activePlayerImage);
+                    playerCountText.setText("4/5");
+                    break;
+                case 5:
+                    naviImageOne.setImage(activePlayerImage);
+                    naviImageTwo.setImage(activePlayerImage);
+                    naviImageThree.setImage(activePlayerImage);
+                    naviImageFour.setImage(activePlayerImage);
+                    naviImageFive.setImage(activePlayerImage);
+                    playerCountText.setText("5/5");
+                    break;
+                default:
+                    System.out.println("Null player count, can't update icons");
             }
         });
     }
