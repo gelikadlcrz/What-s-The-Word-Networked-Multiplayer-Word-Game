@@ -37,6 +37,7 @@ import player.controller.PlayerLogInController;
 import java.io.IOException;
 import java.util.Properties;
 
+// TODO Executable class too bloated, should be fine for now
 public class WhatsTheWordApplication extends Application {
 
     private ORB orb;

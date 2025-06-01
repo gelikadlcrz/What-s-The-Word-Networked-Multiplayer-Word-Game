@@ -34,7 +34,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
     private static final int MAX_PLAYERS_PER_GAME = 5;
 
     private final ScheduledExecutorService lobbyTimeoutScheduler;
-    private final Map<Integer, ScheduledFuture<?>> firstPlayerLobbyTimeoutTasks;
+    private final Map<Integer, ScheduledFuture<?>> lobbyReadyCheckTasks;
 
     public PlayerServiceServant() {
         registeredPlayersByUsername = new ConcurrentHashMap<>();
@@ -55,7 +55,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             return t;
         });
 
-        firstPlayerLobbyTimeoutTasks = new ConcurrentHashMap<>();
+        lobbyReadyCheckTasks = new ConcurrentHashMap<>();
 
         // test only, player must be read from mysql database
         testPlayer("1", "1");
@@ -138,6 +138,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         synchronized (games) {
             GameModel availableLobby = findAvailableLobby();
+
             if (availableLobby != null) {
                 return joinExistingLobby(availableLobby, joiningPlayerDetails, joiningPlayerCallback);
             } else {
@@ -208,12 +209,8 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     private int joinExistingLobby(GameModel lobbyToJoin, PlayerModel joiningPlayerDetails, GameCallback joiningPlayerCallback) {
         int joiningPlayerId = joiningPlayerDetails.player_id;
-        System.out.println("  Player " + joiningPlayerDetails.username + " joining existing lobby ID: " + lobbyToJoin.game_id +
+        System.out.println("Player " + joiningPlayerDetails.username + " joining existing lobby ID: " + lobbyToJoin.game_id +
                 " (current players: " + lobbyToJoin.player_ids.length + "/" + MAX_PLAYERS_PER_GAME + ")");
-
-        if (lobbyToJoin.player_ids.length == 1) {
-            cancelFirstPlayerTimeout(lobbyToJoin.game_id);
-        }
 
         List<Integer> idsOfPlayersAlreadyInLobby = Arrays.stream(lobbyToJoin.player_ids).boxed().collect(Collectors.toList());
 
@@ -227,10 +224,12 @@ public class PlayerServiceServant extends PlayerServicePOA {
         notifyNewJoinerOfExistingPlayers(joiningPlayerCallback, idsOfPlayersAlreadyInLobby);
 
         if (lobbyToJoin.player_ids.length >= MAX_PLAYERS_PER_GAME) {
-            System.out.println("Lobby " + lobbyToJoin.game_id + " is now full with " + MAX_PLAYERS_PER_GAME + " players. Initiating game start...");
+            System.out.println("Lobby " + lobbyToJoin.game_id + " is now full (" + lobbyToJoin.player_ids.length + "/" + MAX_PLAYERS_PER_GAME + "). Initiating game start.");
+
+            cancelLobbyReadyCheck(lobbyToJoin.game_id);
             initiateGameStart(lobbyToJoin);
         } else {
-            System.out.println("Lobby " + lobbyToJoin.game_id + " now has " + lobbyToJoin.player_ids.length + " players.");
+            System.out.println("Lobby " + lobbyToJoin.game_id + " now has " + lobbyToJoin.player_ids.length + " players. Waiting for lobby timeout and other players.");
         }
 
         return lobbyToJoin.game_id;
@@ -253,9 +252,9 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         games.put(newGameId, newGame);
         playerToGameMap.put(firstPlayerId, newGameId);
-        System.out.println("  New lobby created with ID: " + newGameId);
+        System.out.println("New lobby created with ID: " + newGameId);
 
-        scheduleFirstPlayerTimeout(newGame, firstPlayerId);
+        scheduleLobbyReadyCheck(newGame, firstPlayerId);
         return newGameId;
     }
 
@@ -281,166 +280,197 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 try {
                     newJoinerCallback.onPlayerJoined(existingPlayerDetails);
                 } catch (Exception e) {
-                    System.err.println("    Error notifying new joiner about existing player " + existingPlayerId + ": " + e.getMessage());
+                    System.err.println("Error notifying new joiner about existing player " + existingPlayerId + ": " + e.getMessage());
                 }
             }
         }
     }
 
-    private void scheduleFirstPlayerTimeout(GameModel game, int firstPlayerId) {
+    private void scheduleLobbyReadyCheck(GameModel game, int firstPlayerId) {
         final int gameId = game.game_id;
-        cancelFirstPlayerTimeout(gameId);
+        cancelLobbyReadyCheck(gameId);
 
-        ScheduledFuture<?> timeoutTask = lobbyTimeoutScheduler.schedule(() -> {
+        System.out.println("Lobby timeout timer has started for game " + gameId + " (initiated by player " + firstPlayerId + ").");
+
+        ScheduledFuture<?> readyCheckTask = lobbyTimeoutScheduler.schedule(() -> {
             synchronized (games) {
-                GameModel gameAtTimeout = games.get(gameId);
+                GameModel gameAtCheckTime = games.get(gameId);
 
-                if (gameAtTimeout != null && gameAtTimeout.status == GameStatus.WAITING && gameAtTimeout.player_ids.length < 2) {
-                    System.out.println("[PLAYER TIMEOUT] Lobby " + gameId + " timed out (players: " + gameAtTimeout.player_ids.length + ").");
+                if (gameAtCheckTime == null) {
+                    System.out.println("[LOBBY READY CHECK] Game " + gameId + " no longer exists. Task aborted.");
+                } else if (gameAtCheckTime.status != GameStatus.WAITING) {
+                    System.out.println("[LOBBY READY CHECK] Game " + gameId + " status is " + gameAtCheckTime.status +
+                            " (not WAITING). Task aborted.");
+                } else {
+                    if (gameAtCheckTime.player_ids.length < 2) {
+                        System.out.println("[LOBBY READY CHECK] Game " + gameId + " timed out. Sending onError callback...");
 
-                    for (int pIdInLobby : gameAtTimeout.player_ids){
-                        playerToGameMap.remove(pIdInLobby);
-                        GameCallback callback = playerCallbacks.get(pIdInLobby);
+                        for (int pIdInLobby : gameAtCheckTime.player_ids) {
+                            playerToGameMap.remove(pIdInLobby);
+                            GameCallback callback = playerCallbacks.get(pIdInLobby);
 
-                        if (callback != null) {
-                            try {
-                                callback.onError("Lobby for game " + gameId + " timed out. Not enough players joined.");
-                            } catch (Exception e) {
-                                e.printStackTrace();
+                            if (callback != null) {
+                                try {
+                                    callback.onError("Lobby for game " + gameId + " timed out. Not enough players joined.");
+                                } catch (Exception e) {
+                                    e.printStackTrace();
+                                }
                             }
                         }
-                    }
-                    games.remove(gameId);
-                } else if (gameAtTimeout != null && gameAtTimeout.status == GameStatus.WAITING && gameAtTimeout.player_ids.length >= 2) {
-                    System.out.println("Lobby " + gameId + " has enough players. Initiating game start.");
-                    initiateGameStart(gameAtTimeout);
-                }
 
-                firstPlayerLobbyTimeoutTasks.remove(gameId);
+                        games.remove(gameId);
+                    } else {
+                        System.out.println("[LOBBY READY CHECK] Game " + gameId + " lobby timeout has finished. Proceeding to game start.");
+                        initiateGameStart(gameAtCheckTime);
+                    }
+                }
+                lobbyReadyCheckTasks.remove(gameId);
             }
         }, this.gameLobbyWaitingTime, TimeUnit.SECONDS);
 
-        firstPlayerLobbyTimeoutTasks.put(gameId, timeoutTask);
-        System.out.println("Scheduled server-side timeout task for first player " + firstPlayerId + " in lobby " + gameId);
+        lobbyReadyCheckTasks.put(gameId, readyCheckTask);
     }
 
-    private void cancelFirstPlayerTimeout(int gameId) {
-        ScheduledFuture<?> timeoutTask = firstPlayerLobbyTimeoutTasks.remove(gameId);
 
-        if (timeoutTask != null) {
-            timeoutTask.cancel(false);
+    private void cancelLobbyReadyCheck(int gameId) {
+        ScheduledFuture<?> readyCheckTask = lobbyReadyCheckTasks.remove(gameId);
+        if (readyCheckTask != null) {
+            boolean cancelled = readyCheckTask.cancel(false);
 
-            System.out.println("Cancelled first player timeout for lobby " + gameId);
+            /* if (cancelled) {
+                System.out.println("Cancelled 10-second lobby ready check for game " + gameId);
+            } */
         }
     }
 
     // Helper method for leaveGame() from GameService
-    public void leaveGameInternal(int game_id, int player_id) throws Exception {
-        System.out.println("[LEAVE GAME] Player " + player_id + " attempting to leave game: " + game_id);
+    public void leaveGameInternal(int gameId, int playerIdLeaving) throws Exception {
+        System.out.println("[LEAVE GAME] Player " + playerIdLeaving + " attempting to leave game: " + gameId);
 
-        if (!loggedInPlayers.getOrDefault(player_id, false)) {
-            System.err.println("Player " + player_id + " is not logged in.");
-            throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not logged in.");
+        if (!loggedInPlayers.getOrDefault(playerIdLeaving, false)) {
+            System.err.println("Player " + playerIdLeaving + " is not logged in. Cannot leave game.");
+            throw new org.omg.CORBA.NO_PERMISSION("Player " + playerIdLeaving + " is not logged in.");
         }
 
-        GameModel game = games.get(game_id);
-        if (game == null) {
-            System.err.println("Game " + game_id + " not found.");
-            throw new Exception("Game " + game_id + " not found.");
-        }
-
-        Integer playerCurrentGame = playerToGameMap.get(player_id);
-        if (playerCurrentGame == null || !playerCurrentGame.equals(game_id)) {
-            System.err.println("Player " + player_id + " is not in game " + game_id);
-            throw new org.omg.CORBA.NO_PERMISSION("Player " + player_id + " is not in game " + game_id);
-        }
-
-        PlayerModel playerDetails = registeredPlayersByID.get(player_id);
-        if (playerDetails == null) {
-            System.err.println("Player " + player_id + " details not found.");
-            throw new org.omg.CORBA.INTERNAL("Player details not found for player " + player_id);
+        PlayerModel leavingPlayerDetails = registeredPlayersByID.get(playerIdLeaving);
+        if (leavingPlayerDetails == null) {
+            System.err.println("Player " + playerIdLeaving + " details not found");
         }
 
         synchronized (games) {
+            GameModel game = games.get(gameId);
+
+            if (game == null) {
+                playerToGameMap.remove(playerIdLeaving); // SAFE REMOVE
+                return;
+            }
+
+            Integer playerCurrentGameId = playerToGameMap.get(playerIdLeaving);
+            if (playerCurrentGameId == null || !playerCurrentGameId.equals(gameId)) {
+                System.err.println("Player " + playerIdLeaving + " is not mapped to game " + gameId +
+                        " (or mapped to a different game: " + playerCurrentGameId + "). Cannot leave this game.");
+            }
+
             List<Integer> playerList = new ArrayList<>(Arrays.stream(game.player_ids).boxed().collect(Collectors.toList()));
-            playerList.remove(Integer.valueOf(player_id));
+            boolean removed = playerList.remove(Integer.valueOf(playerIdLeaving));
+
+            if (!removed) {
+                playerToGameMap.remove(playerIdLeaving);
+                return;
+            }
+
             game.player_ids = playerList.stream().mapToInt(i -> i).toArray();
+            playerToGameMap.remove(playerIdLeaving);
 
-            playerToGameMap.remove(player_id);
+            System.out.println("Player " + (leavingPlayerDetails != null ? leavingPlayerDetails.username : playerIdLeaving) +
+                    " has left game " + gameId + ". Remaining players: " + game.player_ids.length);
 
-            System.out.println("[LEAVE GAME] Player " + playerDetails.username + " has left the game.");
+            if (leavingPlayerDetails != null) {
+                for (int remainingPlayerId : game.player_ids) {
+                    GameCallback callback = playerCallbacks.get(remainingPlayerId);
 
-            if (game.status == GameStatus.WAITING) {
-                if (game.player_ids.length == 0) {
-                    System.out.println("[LEAVE GAME] Game lobby (Game ID = " + game_id + ") has no players left. Discarding game lobby...");
-                    games.remove(game_id);
-                } else {
-                    for (int remainingPlayerId : game.player_ids) {
-                        GameCallback callback = playerCallbacks.get(remainingPlayerId);
-
-                        if (callback != null) {
-                            try {
-                                callback.onPlayerLeft(playerDetails);
-                            } catch (Exception e) {
-                                System.err.println("Error notifying player " + remainingPlayerId + " about player leaving: " + e.getMessage());
-                                e.printStackTrace();
-                            }
-                        }
-                    }
-                }
-            } else if (game.status == GameStatus.IN_PROGRESS) {
-                if (game.player_ids.length == 0) {
-                    System.out.println("Game " + game_id + " has no players left during gameplay. Ending game.");
-                    game.status = GameStatus.COMPLETED;
-                    games.remove(game_id);
-                } else if (game.player_ids.length == 1) {
-                    int winnerId = game.player_ids[0];
-                    game.gameWinner_id = winnerId;
-                    game.status = GameStatus.COMPLETED;
-
-                    System.out.println("Player " + winnerId + " wins game " + game_id + " by default (opponent left)");
-
-                    PlayerModel winnerPlayer = registeredPlayersByID.get(winnerId);
-
-                    GameCallback winnerCallback = playerCallbacks.get(winnerId);
-
-                    if (winnerCallback != null && winnerPlayer != null) {
+                    if (callback != null) {
                         try {
-                            winnerCallback.onGameEnd(game, winnerPlayer);
+                            callback.onPlayerLeft(leavingPlayerDetails);
                         } catch (Exception e) {
-                            System.err.println("Error notifying winner: " + e.getMessage());
-                            e.printStackTrace();
-                        }
-                    } else if (winnerPlayer == null) {
-                        System.err.println("Winner player details not found for player " + winnerId);
-                    }
-
-                    playerToGameMap.remove(winnerId);
-                    games.remove(game_id);
-                } else {
-                    for (int remainingPlayerId : game.player_ids) {
-                        GameCallback callback = playerCallbacks.get(remainingPlayerId);
-                        if (callback != null) {
-                            try {
-                                callback.onPlayerLeft(playerDetails);
-                            } catch (Exception e) {
-                                System.err.println("Error notifying player " + remainingPlayerId + " about player leaving: " + e.getMessage());
-                                e.printStackTrace();
-                            }
+                            System.err.println("Error notifying player " + remainingPlayerId + " about player " +
+                                    leavingPlayerDetails.username + " leaving: " + e.getMessage());
                         }
                     }
                 }
             }
+
+            if (game.status == GameStatus.WAITING) {
+                if (game.player_ids.length == 0) { // empty lobby
+                    System.out.println("Lobby " + gameId + " is now empty. Discarding lobby...");
+                    cancelLobbyReadyCheck(gameId);
+                    games.remove(gameId);
+                } else if (game.player_ids.length == 1) {
+                    int soleRemainingPlayerId = game.player_ids[0];
+
+                    cancelLobbyReadyCheck(gameId);
+                    scheduleLobbyReadyCheck(game, soleRemainingPlayerId);
+                }
+            } else if (game.status == GameStatus.IN_PROGRESS) {
+                if (game.player_ids.length < 2) {
+                    System.out.println("1 player remaining... Ending game...");
+
+                    gameInsufficientPlayers(game, playerIdLeaving, leavingPlayerDetails);
+                }
+
+            }
         }
+    }
+
+    private void gameInsufficientPlayers(GameModel game, int playerIdWhoLeft, PlayerModel leavingPlayerDetails) {
+        game.status = GameStatus.COMPLETED;
+        System.out.println("Game " + game.game_id + " marked COMPLETED due to insufficient players.");
+
+        PlayerModel winner = null;
+        if (game.player_ids.length == 1) {
+            winner = registeredPlayersByID.get(game.player_ids[0]);
+            game.gameWinner_id = (winner != null) ? winner.player_id : -1;
+            System.out.println("Player " + (winner != null ? winner.username : "[ID:" + game.player_ids[0] + "]") + " wins by default.");
+        } else {
+            System.out.println("Game " + game.game_id + " ends with no winner.");
+        }
+
+        GameCallback leavingPlayerCb = playerCallbacks.get(playerIdWhoLeft); // notify leaving player
+        if (leavingPlayerCb != null) {
+            try {
+                leavingPlayerCb.onGameEnd(game, winner);
+            } catch (Exception e) {
+                System.err.println("Error notifying leaving player " + playerIdWhoLeft + " of game end: " + e.getMessage());
+            }
+        }
+
+        if (winner != null) { // since no other players are in the game, default winner
+            GameCallback winnerCb = playerCallbacks.get(winner.player_id);
+            if (winnerCb != null) {
+                try {
+                    winnerCb.onGameEnd(game, winner);
+                } catch (Exception e) {
+                    System.err.println("Error notifying winner " + winner.player_id + " of game end: " + e.getMessage());
+                }
+            }
+        }
+
+        playerToGameMap.remove(playerIdWhoLeft);
+
+        for (int pId : game.player_ids) {
+            playerToGameMap.remove(pId);
+        }
+
+        games.remove(game.game_id); // clean up
     }
 
     // Helper method for pre-game round functions
     private void initiateGameStart(GameModel game) {
         final int gameId = game.game_id;
 
-        System.out.println("[GAME START] Initiating game: " + gameId);
+        System.out.println("\n[GAME START] Initiating game: " + gameId);
 
-        cancelFirstPlayerTimeout(gameId);
+        cancelLobbyReadyCheck(gameId);
 
         if (game.status != GameStatus.WAITING || game.player_ids.length < 2) {
             System.out.println("Cannot start game " + gameId + ". Pre-conditions not met. Status: " + game.status + ", Players: " + game.player_ids.length);
@@ -477,7 +507,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     @Override
     public int getLobbyWaitTimeConfiguration() {
-        System.out.println("[CONFIG]: Client requested lobby waiting time. Sending: " + this.gameLobbyWaitingTime + "s");
+        System.out.println("[CONFIG] Client requested lobby waiting time. Sending: " + this.gameLobbyWaitingTime + "s");
         return (int) this.gameLobbyWaitingTime;
     }
 

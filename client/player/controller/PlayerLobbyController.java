@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /* TODO
-    - Icon loading for multiple players joining a lobby, and working UI timer countdown update
+    - Hide 10s timer for subsequent players and only show to game creator
  */
 public class PlayerLobbyController {
 
@@ -35,6 +35,7 @@ public class PlayerLobbyController {
     private GameService gameService;
     private int currentGameID = -1;
 
+    private boolean showInitialCountdown = false; // only show to game lobby creator, not to subsequent players
     private final int MAX_PLAYERS_IN_LOBBY = 5;
     private final List<PlayerModel> playersInLobbyList = new ArrayList<>();
 
@@ -67,8 +68,16 @@ public class PlayerLobbyController {
         this.currentGameID = gameID;
         System.out.println("Currently in lobby (Game ID: " + gameID + ")");
 
+        // add this player to list
         if (currentPlayer != null && !isPlayerInLocalList(currentPlayer.player_id)) {
             playersInLobbyList.add(currentPlayer);
+        }
+
+        // hidden timer condition
+        if (playersInLobbyList.size() == 1 && playersInLobbyList.get(0).player_id == currentPlayer.player_id) {
+            showInitialCountdown = true;
+        } else {
+            showInitialCountdown = false;
         }
 
         updateLobbyDisplay();
@@ -85,10 +94,19 @@ public class PlayerLobbyController {
         // verify adding current player if already in the list
         if (isPlayerInLocalList(joinedPlayer.player_id)) {
             updateLobbyDisplay();
+            return;
         }
 
         playersInLobbyList.add(joinedPlayer);
         System.out.println(joinedPlayer.username + " has been added to local lobby list via callback. Player Count: " + playersInLobbyList.size());
+
+        if (showInitialCountdown && playersInLobbyList.size() >= 2) {
+            showInitialCountdown = false;
+            stopClientLobbyTimer();
+            if (lobbyTimer != null) {
+                lobbyTimer.setVisible(false);
+            }
+        }
 
         updateLobbyDisplay();
     }
@@ -118,12 +136,13 @@ public class PlayerLobbyController {
             backButton.setOnAction(event -> handleBackButtonAction());
         }
 
-        if (lobbyStatusText != null) {
-            lobbyStatusText.setText("Connecting to lobby...");
+        if (lobbyTimer != null) {
+            lobbyTimer.setVisible(false);
+            lobbyTimer.setText(LOBBY_MAX_WAIT_TIME_SECONDS + "s"); // initial display
         }
 
-        if (lobbyTimer != null) {
-            lobbyTimer.setText(LOBBY_MAX_WAIT_TIME_SECONDS + "s"); // initial display
+        if (lobbyStatusText != null) {
+            lobbyStatusText.setText("Connecting to lobby...");
         }
 
         if (playerCountText != null) {
@@ -136,23 +155,44 @@ public class PlayerLobbyController {
     private void startClientLobbyTimer(int totalSeconds) {
         stopClientLobbyTimer();
 
+        // hide timer
+        if (!showInitialCountdown) {
+            if (lobbyTimer != null) {
+                lobbyTimer.setVisible(false);
+            }
+
+            return;
+        }
+
+        // show timer
+        if (lobbyTimer != null) {
+            lobbyTimer.setVisible(true); // show timer
+            lobbyTimer.setText(totalSeconds + "s");
+        }
+
         remainingLobbyTimeSeconds = new AtomicInteger(totalSeconds);
         updateLobbyTimerDisplay(remainingLobbyTimeSeconds.get());
 
         clientLobbyTimer = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            if (!showInitialCountdown) {
+                stopClientLobbyTimer();
+                return;
+            }
+
             int remaining = remainingLobbyTimeSeconds.decrementAndGet();
             updateLobbyTimerDisplay(remaining);
 
-            if (remaining < 0) {
+            if (remaining <= 0) {
                 stopClientLobbyTimer();
+                System.out.println("Lobby timer countdown finished.");
 
                 if (lobbyStatusText != null && playersInLobbyList.size() < 2) {
                     lobbyStatusText.setText("Waiting for server...");
                 }
             }
         }));
-        clientLobbyTimer.setCycleCount(Timeline.INDEFINITE);
 
+        clientLobbyTimer.setCycleCount(totalSeconds);
         clientLobbyTimer.play();
     }
 
@@ -165,7 +205,7 @@ public class PlayerLobbyController {
 
     public void updateLobbyTimerDisplay(int remainingSeconds) {
         Platform.runLater(() -> {
-            if (lobbyTimer != null) {
+            if (lobbyTimer != null && lobbyTimer.isVisible()) {
                 lobbyTimer.setText(String.format("%ds", Math.max(0, remainingSeconds))); // Ensure non-negative
             }
         });
@@ -206,25 +246,38 @@ public class PlayerLobbyController {
 
     private void updateLobbyDisplay() {
         Platform.runLater(() -> {
-            if (lobbyStatusText != null && currentPlayer != null) {
-                if (playersInLobbyList.size() < 2 && currentGameID > 0) {
-                    lobbyStatusText.setText("Waiting for opponent for Game " + currentGameID + "...");
-                } else if (playersInLobbyList.size() >= 2 && currentGameID > 0) {
-                    lobbyStatusText.setText("Lobby full! Game " + currentGameID + " preparing to start...");
-                } else {
-                    lobbyStatusText.setText("Welcome, " + currentPlayer.username + "!");
-                }
-            }
+            int currentPlayersInList = playersInLobbyList.size();
 
             if (playerCountText != null) {
-                playerCountText.setText(playersInLobbyList.size() + "/" + 5);
+                playerCountText.setText(currentPlayersInList + "/" + MAX_PLAYERS_IN_LOBBY);
+            }
+
+            if (lobbyStatusText != null) {
+                if (currentGameID > 0) {
+                    if (showInitialCountdown && currentPlayersInList == 1 && currentPlayer != null && playersInLobbyList.get(0).player_id == currentPlayer.player_id) {
+                        lobbyStatusText.setText("Waiting for an opponent for Game " + currentGameID + "...");
+                    } else if (currentPlayersInList >= 2 && currentPlayersInList < MAX_PLAYERS_IN_LOBBY) {
+                        lobbyStatusText.setText("Waiting for more players for Game " + currentGameID + "...");
+                    } else if (currentPlayersInList >= 5) {
+                        lobbyStatusText.setText("Lobby full! Game " + currentGameID + " preparing to start...");
+                    } else if (currentPlayersInList == 1 && currentPlayer != null && playersInLobbyList.get(0).player_id == currentPlayer.player_id && !showInitialCountdown) {
+                        lobbyStatusText.setText("Waiting for an opponent for Game " + currentGameID + "...");
+                    } else if (currentPlayersInList == 0 && currentPlayer != null) {
+                        lobbyStatusText.setText("Leaving lobby...");
+                    } else {
+                        lobbyStatusText.setText("Please wait...");
+                    }
+                } else if (currentPlayer != null) {
+                    lobbyStatusText.setText("Welcome, " + currentPlayer.username + "!");
+                } else {
+                    lobbyStatusText.setText("Connecting...");
+                }
             }
 
             updatePlayerSlotsUI();
         });
     }
 
-    // TODO Fix and implement when other players join the lobby
     private void updatePlayerSlotsUI() {
         Platform.runLater(() -> {
             Image activePlayerImage = new Image(Objects.requireNonNull(getClass().getResourceAsStream("/assets/naviHead.png")));
@@ -241,13 +294,17 @@ public class PlayerLobbyController {
     }
 
     public void processLobbyTimeout(String errorMessage) {
+        showInitialCountdown = false;
         stopClientLobbyTimer();
 
         Platform.runLater(() -> {
-            System.out.println("Lobby timeout processing: " + errorMessage);
-
             if (lobbyStatusText != null) {
                 lobbyStatusText.setText("Lobby timed out. No opponent joined.");
+            }
+
+            if (lobbyTimer != null) {
+                lobbyTimer.setText("Timeout!");
+                lobbyTimer.setVisible(true);
             }
 
             // TODO Transfer this to a method
