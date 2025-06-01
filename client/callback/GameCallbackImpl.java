@@ -93,7 +93,9 @@ public class GameCallbackImpl extends GameCallbackPOA {
     public void onError(String errorMessage) {
         System.out.println("\n[CALLBACK] onError callback received: " + errorMessage);
 
-        if (errorMessage != null && errorMessage.startsWith("Lobby for game ") && errorMessage.endsWith(" timed out.")) {
+        if (errorMessage != null &&
+                errorMessage.startsWith("Lobby for game ") &&
+                errorMessage.endsWith(" timed out. Not enough players joined.")) {
             Platform.runLater(() -> {
                 if (mainApplication != null) {
                     mainApplication.handleLobbyTimeout(errorMessage);
