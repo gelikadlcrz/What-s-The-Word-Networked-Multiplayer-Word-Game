@@ -333,16 +333,20 @@ public class WhatsTheWordApplication extends Application {
     }
 
     public void handlePlayerJoinedLobby(PlayerModel player) {
+        System.out.println("handlePlayerJoinedLobby called for: " + player.username);
+
         if (activeController instanceof PlayerLobbyController) {
             PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
-            lobbyController.displayPlayerJoined(player);
+            lobbyController.addPlayerToView(player);
         }
     }
 
     public void handlePlayerLeftLobby(PlayerModel player) {
+        System.out.println("handlePlayerLeftLobby called for: " + player.username);
+
         if (activeController instanceof PlayerLobbyController) {
             PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
-            lobbyController.displayPlayerLeft(player);
+            lobbyController.removePlayerFromView(player);
         }
     }
 }

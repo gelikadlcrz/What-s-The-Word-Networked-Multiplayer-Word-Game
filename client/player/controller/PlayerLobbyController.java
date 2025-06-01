@@ -76,6 +76,41 @@ public class PlayerLobbyController {
         startClientLobbyTimer(LOBBY_MAX_WAIT_TIME_SECONDS);
     }
 
+    public void addPlayerToView(PlayerModel joinedPlayer) {
+        if (joinedPlayer == null) {
+            System.err.println("addPlayerToView error: null player.");
+            return;
+        }
+
+        // verify adding current player if already in the list
+        if (isPlayerInLocalList(joinedPlayer.player_id)) {
+            updateLobbyDisplay();
+        }
+
+        playersInLobbyList.add(joinedPlayer);
+        System.out.println(joinedPlayer.username + " has been added to local lobby list via callback. Player Count: " + playersInLobbyList.size());
+
+        updateLobbyDisplay();
+    }
+
+    public void removePlayerFromView(PlayerModel leftPlayer) {
+        if (leftPlayer == null) {
+            System.err.println("removePlayerFromView = null player.");
+            return;
+        }
+
+        if (currentPlayer != null && leftPlayer.player_id == currentPlayer.player_id) {
+            System.out.println("Current player " + leftPlayer.username + " has left the lobby.");
+            return;
+        }
+
+        boolean removed = playersInLobbyList.removeIf(p -> p.player_id == leftPlayer.player_id);
+        if (removed) {
+            System.out.println(leftPlayer.username + " has been removed from local lobby list via callback. Player count: " + playersInLobbyList.size());
+            updateLobbyDisplay();
+        }
+    }
+
     public void initialize() {
         playerSlotImages = Arrays.asList(naviImageOne, naviImageTwo, naviImageThree, naviImageFour, naviImageFive);
 

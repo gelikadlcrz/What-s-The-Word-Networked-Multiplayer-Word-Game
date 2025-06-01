@@ -40,12 +40,28 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onPlayerJoined(PlayerModel player) {
+        System.out.println("[CALLBACK] onPlayerJoined received: " + player.username);
 
+        Platform.runLater(() -> {
+            if (mainApplication != null) {
+                mainApplication.handlePlayerJoinedLobby(player);
+            } else {
+                System.err.println("mainApplication is null. (onPlayerJoined)");
+            }
+        });
     }
 
     @Override
     public void onPlayerLeft(PlayerModel player) {
+        System.out.println("[CALLBACK] onPlayerLeft received: " + player.username);
 
+        Platform.runLater(() -> {
+            if (mainApplication != null) {
+                mainApplication.handlePlayerLeftLobby(player);
+            } else {
+                System.out.println("mainApplication is null. (onPlayerLeft)");
+            }
+        });
     }
 
     @Override
