@@ -20,7 +20,15 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onGameStart(GameModel game) {
+        System.out.println("[CALLBACK] onGameStart received. Players: " + Arrays.toString(game.player_ids));
 
+        Platform.runLater(() -> {
+            if (mainApplication != null) {
+                mainApplication.showPlayerGameScreen(game);
+            } else {
+                System.err.println("mainApplication is null. (onGameStart)");
+            }
+        });
     }
 
     @Override
@@ -105,6 +113,7 @@ public class GameCallbackImpl extends GameCallbackPOA {
             });
         } else {
             // TODO Add other onError conditions here
+            System.err.println("[CALLBACK] Unhandled onError: " + errorMessage);
         }
     }
 }

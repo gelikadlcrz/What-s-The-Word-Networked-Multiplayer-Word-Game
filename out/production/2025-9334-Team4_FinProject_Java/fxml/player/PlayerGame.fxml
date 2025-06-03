@@ -22,10 +22,24 @@
                   <Insets right="10.0" />
                </HBox.margin>
                <children>
-                  <StackPane prefHeight="473.0" prefWidth="251.0">
+                  <StackPane fx:id="stackpane" prefHeight="473.0" prefWidth="251.0">
                      <children>
-                        <VBox fx:id="skyBox" prefHeight="424.0" prefWidth="251.0" />
-                        <VBox fx:id="animationBox" prefHeight="424.0" prefWidth="251.0" />
+                        <VBox fx:id="animationBox" alignment="CENTER" prefHeight="424.0" prefWidth="251.0">
+                           <children>
+                              <ImageView fx:id="bgImageView" fitHeight="424.0" fitWidth="251.0" pickOnBounds="true">
+                                 <image>
+                                    <Image url="@../../assets/gifs/bgGIF.gif" />
+                                 </image>
+                              </ImageView>
+                           </children></VBox>
+                        <VBox fx:id="skyBox" alignment="CENTER" prefHeight="424.0" prefWidth="251.0" style="-fx-background-radius: 10;">
+                           <children>
+                              <ImageView fx:id="characterImageView" fitHeight="424.0" fitWidth="251.0" pickOnBounds="true" preserveRatio="true">
+                                 <image>
+                                    <Image url="@../../assets/gifs/defaultGIF.gif" />
+                                 </image>
+                              </ImageView>
+                           </children></VBox>
                      </children>
                   </StackPane>
                </children>

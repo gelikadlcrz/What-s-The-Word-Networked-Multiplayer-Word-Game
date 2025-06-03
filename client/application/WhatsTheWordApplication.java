@@ -30,6 +30,7 @@ import org.omg.PortableServer.POAHelper;
 import org.omg.PortableServer.POAManagerPackage.AdapterInactive;
 import org.omg.PortableServer.POAPackage.ServantNotActive;
 import org.omg.PortableServer.POAPackage.WrongPolicy;
+import player.controller.PlayerGameController;
 import player.controller.PlayerHomepageController;
 import player.controller.PlayerLobbyController;
 import player.controller.PlayerLogInController;
@@ -40,20 +41,24 @@ import java.util.Properties;
 // TODO Executable class too bloated, should be fine for now
 public class WhatsTheWordApplication extends Application {
 
+    // ORB-related
     private ORB orb;
     private NamingContextExt namingContextRef;
 
+    // GameCallback instance and servant class
     private GameCallback gameCallback;
     private GameCallbackImpl gameCallbackImpl;
 
-
+    // Services implemented by server
     private GameService gameService;
     private PlayerService playerService;
     private AdminService adminService;
 
-    private Stage primaryStage;
+    // Tracking
     private PlayerModel currentPlayerSession;
     private Object activeController;
+
+    private Stage primaryStage; // UI stages
 
     public static void main(String[] args) {
         launch(args);
@@ -69,32 +74,7 @@ public class WhatsTheWordApplication extends Application {
         } catch (Exception e) {
             System.err.println("Error during ORB initialization:" + e.getMessage());
             e.printStackTrace();
-
-            Platform.runLater(() -> {
-                javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR);
-                alert.setTitle("Initialization Error");
-                alert.setHeaderText("Application failed to start.");
-                alert.setContentText("Could not initialize ORB or connect to services: " + e.getMessage());
-                alert.showAndWait();
-                Platform.exit();
-                System.exit(1);
-            });
-
             throw e;
-        }
-    }
-
-    private void loadFonts() {
-        try {
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Regular.ttf"), 12);
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Bold.ttf"), 12);
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Light.ttf"), 12);
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Medium.ttf"), 12);
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Black.ttf"), 12);
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-SemiBold.ttf"), 12);
-            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Borel-Regular.ttf"), 12);
-        } catch (Exception e) {
-            System.err.println("Failed to load some fonts..." + e.getMessage());
         }
     }
 
@@ -160,10 +140,33 @@ public class WhatsTheWordApplication extends Application {
         primaryStage.show();
     }
 
+    // Getters
+    public GameService getGameService() {
+        return gameService;
+    }
+
+    public PlayerService getPlayerService() {
+        return playerService;
+    }
+
+    public AdminService getAdminService() {
+        return adminService;
+    }
+
+    public GameCallback getGameCallback() {
+        return gameCallback;
+    }
+
+    public PlayerModel getCurrentPlayerSession() {
+        return currentPlayerSession;
+    }
+
+    // Controller setter for navigating views
     private void setActiveController(Object controller) {
         this.activeController = controller;
     }
 
+    // Helper methods for loading views
     public void showLoginScreen() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
@@ -182,7 +185,6 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
-    // TODO cleanup
     public void showPlayerHomepage(PlayerModel player, Stage previousStage) {
         if (player == null) {
             System.err.println("Player is null. Navigating back to login.");
@@ -284,34 +286,71 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
-    // TODO To be implemented once game UI is finished
+    // TODO Show when game lobby has at least 2 players and lobby timeout has finished
     public void showPlayerGameScreen(GameModel gameDetails) { // currentPlayerSession is used internally
+        if (currentPlayerSession == null) {
+            System.err.println("CurrentPlayerSession is null. Unable to show game screen.");
+            return;
+        }
 
+        // Current player validation
+        boolean isPlayerInThisGame = false;
+        for (int player_id : gameDetails.player_ids) {
+            if (player_id == currentPlayerSession.player_id) {
+                isPlayerInThisGame = true;
+                break;
+            }
+        }
+
+        if (!isPlayerInThisGame) {
+            System.err.print("Player " + currentPlayerSession.username + " is not part of this game (GAME ID: " + gameDetails.game_id + ").");
+            return;
+        }
+
+        if (activeController instanceof PlayerLobbyController) {
+            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
+            System.out.println("Switching from game lobby...");
+            lobbyController.stopClientLobbyTimer();
+        }
+
+        // Load game window
+        try {
+            System.out.println("Displaying game window...");
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerGame.fxml"));
+            Parent root = loader.load();
+
+            PlayerGameController controller = loader.getController();
+            if (controller == null) {
+                System.err.println("PlayerGameController is null.");
+                showPlayerHomepage(currentPlayerSession, null);
+                return;
+            }
+
+            controller.initData(this, currentPlayerSession, gameDetails, getGameService());
+            setActiveController(controller);
+
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("What's The Word? - Game ID: " + gameDetails.game_id + " (" + currentPlayerSession.username + ")");
+
+            if (!primaryStage.isShowing()) {
+                primaryStage.show();
+            }
+
+            primaryStage.toFront();
+        } catch (IOException ioe) {
+            System.err.println("Failed to load game screen");
+            ioe.printStackTrace();
+            showPlayerHomepage(currentPlayerSession, null);
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred while loading player game screen: " + e.getMessage());
+            e.printStackTrace();
+            showPlayerHomepage(currentPlayerSession, null);
+        }
     }
 
-    // GETTERS FOR SERVICES
-    public GameService getGameService() {
-        return gameService;
-    }
-
-    public PlayerService getPlayerService() {
-        return playerService;
-    }
-
-    public AdminService getAdminService() {
-        return adminService;
-    }
-
-    public GameCallback getGameCallback() {
-        return gameCallback;
-    }
-
-    // TODO CALLBACK HANDLER METHODS
-
-    /**
-     * Handler method for lobby timeout error.
-     * @param errorMessage
-     */
+    // Callback handler methods
     public void handleLobbyTimeout(String errorMessage) {
         System.out.println("handleLobbyTimeout called: " + errorMessage);
 
@@ -323,13 +362,6 @@ public class WhatsTheWordApplication extends Application {
                 System.out.println("Navigating back to homepage...");
                 showPlayerHomepage(currentPlayerSession, null);
             }
-        }
-    }
-
-    public void updateLobbyTimer(int remainingTime) {
-        if (activeController instanceof PlayerLobbyController) {
-            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
-            lobbyController.updateLobbyTimer(remainingTime);
         }
     }
 
@@ -348,6 +380,28 @@ public class WhatsTheWordApplication extends Application {
         if (activeController instanceof PlayerLobbyController) {
             PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
             lobbyController.removePlayerFromView(player);
+        }
+    }
+
+/*    public void updateLobbyTimer(int remainingTime) {
+        if (activeController instanceof PlayerLobbyController) {
+            PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
+            lobbyController.updateLobbyTimer(remainingTime);
+        }
+    }
+*/
+
+    private void loadFonts() {
+        try {
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Regular.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Bold.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Light.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Medium.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-Black.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Poppins-SemiBold.ttf"), 12);
+            Font.loadFont(getClass().getResourceAsStream("/assets/fonts/Borel-Regular.ttf"), 12);
+        } catch (Exception e) {
+            System.err.println("Failed to load some fonts..." + e.getMessage());
         }
     }
 }

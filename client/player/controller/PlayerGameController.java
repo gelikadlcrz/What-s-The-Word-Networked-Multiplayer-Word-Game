@@ -1,5 +1,9 @@
 package player.controller;
 
+import application.WhatsTheWordApplication;
+import common.model.game.GameModel;
+import common.model.player.PlayerModel;
+import common.services.game.GameService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
@@ -32,6 +36,19 @@ public class PlayerGameController {
     private static final String WRONG_ANSWER_GIF = "/assets/gifs/wrongGIF.gif";
 
     private Timeline timeline;
+
+    // Data
+    private WhatsTheWordApplication application;
+    private PlayerModel currentPlayer;
+    private GameModel currentGameDetails;
+    private GameService gameService;
+
+    public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
+        this.application = app;
+        this.currentPlayer = player;
+        this.currentGameDetails = gameDetails;
+        this.gameService = gameService;
+    }
 
     public void initialize() {
         setDefaultCharacterGif();

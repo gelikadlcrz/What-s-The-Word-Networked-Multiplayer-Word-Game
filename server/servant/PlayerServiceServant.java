@@ -487,7 +487,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
             if (callback != null) {
                 try {
-                    callback.onGameStart(game);
+                    callback.onGameStart(game); // Notifies clients about game starting and will be leaving lobby to switch to game view
                 } catch (Exception e) {
                     System.err.println("Error sending onGameStart to player " + playerIdInGame + " for game " + gameId + ": " + e.getMessage());
                 }
