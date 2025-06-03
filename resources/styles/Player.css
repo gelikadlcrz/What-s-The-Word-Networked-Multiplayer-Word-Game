@@ -38,3 +38,7 @@
     -fx-font-family: "Borel Regular";
     -fx-text-fill: #3D0BB2;
 }
+
+.custom-alert-dialog-pane .content.label {
+    -fx-text-fill: #FFFFFF;
+}

@@ -14,8 +14,11 @@ import common.services.player.PlayerServiceHelper;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.DialogPane;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import org.omg.CORBA.ORB;
@@ -350,7 +353,7 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
-    // Callback handler methods
+    // ------ CALLBACK HANDLER METHODS --------------
     public void handleLobbyTimeout(String errorMessage) {
         System.out.println("handleLobbyTimeout called: " + errorMessage);
 
@@ -380,6 +383,86 @@ public class WhatsTheWordApplication extends Application {
         if (activeController instanceof PlayerLobbyController) {
             PlayerLobbyController lobbyController = (PlayerLobbyController) activeController;
             lobbyController.removePlayerFromView(player);
+        }
+    }
+
+    public void handleGameEnd(GameModel game, PlayerModel winner) {
+        System.out.println("handleGameEnd called for Game: " + game.game_id);
+
+        Stage alertOwnerStage = primaryStage;
+
+        if (activeController instanceof PlayerGameController) {
+            PlayerGameController gameController = (PlayerGameController) activeController;
+            gameController.stopCurrentAnimation();
+
+            if (gameController.getExitButton() != null && gameController.getExitButton().getScene() != null) {
+                alertOwnerStage = (Stage) gameController.getExitButton().getScene().getWindow();
+            }
+
+            System.out.println("Game ended...");
+        }
+
+        String title = "Game Over!";
+        String header;
+        String content;
+
+        if (currentPlayerSession == null) {
+            System.err.println("currentPlayerSession is null (handleGameEnd).");
+
+            if (winner != null) {
+                header = "Player " + winner.username + " has won the game!";
+            } else {
+                header = "The game has ended.";
+            }
+            content = "Game " + game.game_id + " has finished.";
+        } else {
+            if (winner != null && winner.player_id == currentPlayerSession.player_id) {
+                header = "Congratulations, you won!";
+                content = "You were the last player remaining in game " + game.game_id + ".";
+                System.out.println("Current player (" + currentPlayerSession.username + ") IS THE WINNER.");
+            } else if (winner != null) {
+                header = "Player " + winner.username + " has won the game!";
+                content = "Game " + game.game_id + " has concluded.";
+            } else {
+                header = "The game has ended.";
+                content = "Game " + game.game_id + " finished with no winner declared by forfeit.";
+                System.out.println("Game " + game.game_id + " ended with no winner.");
+            }
+
+            Alert gameEndAlert = new Alert(Alert.AlertType.INFORMATION);
+            gameEndAlert.setTitle(title);
+            gameEndAlert.setHeaderText(header);
+            gameEndAlert.setContentText(content + "\nYou will now be returned to the homepage.");
+
+            DialogPane dialogPane = gameEndAlert.getDialogPane();
+            dialogPane.getStyleClass().add("custom-alert-dialog-pane"); // alert css
+
+            if (alertOwnerStage != null && alertOwnerStage.isShowing()) {
+                gameEndAlert.initOwner(alertOwnerStage);
+            } else {
+                System.out.println("Alert owner stage is null or not showing. Alert might appear detached or behind other windows.");
+
+                if (primaryStage.isShowing()) {
+                    System.out.println("Falling back to primaryStage as owner.");
+                    gameEndAlert.initOwner(primaryStage);
+                }
+            }
+
+            System.out.println("Showing game end alert...");
+            gameEndAlert.showAndWait();
+            System.out.println("Game end alert closed by user.");
+
+            if (currentPlayerSession != null) {
+                Stage currentStage = primaryStage;
+                if (activeController instanceof PlayerGameController && ((PlayerGameController) activeController).getExitButton() != null) {
+                    Node sourceNode = ((PlayerGameController) activeController).getExitButton();
+                    if (sourceNode != null && sourceNode.getScene() != null) {
+                        currentStage = (Stage) sourceNode.getScene().getWindow();
+                    }
+                }
+
+                showPlayerHomepage(currentPlayerSession, currentStage);
+            }
         }
     }
 

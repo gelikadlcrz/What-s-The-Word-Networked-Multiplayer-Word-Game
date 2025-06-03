@@ -33,7 +33,15 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onGameEnd(GameModel game, PlayerModel winner) {
+        System.out.println("[CALLBACK] onGameEnd received. (Game ID: " + game.game_id + ") \nWINNER: " + (winner != null ? winner.username : "No winner (or draw)"));
 
+        Platform.runLater(() -> {
+            if (mainApplication != null) {
+                mainApplication.handleGameEnd(game, winner);
+            } else {
+                System.err.println("mainApplication is null. (onGameEnd)");
+            }
+        });
     }
 
     @Override

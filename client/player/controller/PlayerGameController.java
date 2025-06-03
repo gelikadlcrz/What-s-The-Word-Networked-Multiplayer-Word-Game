@@ -7,6 +7,9 @@ import common.services.game.GameService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Border;
@@ -14,7 +17,10 @@ import javafx.scene.layout.BorderStroke;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
+import javafx.stage.Stage;
 import javafx.util.Duration;
+
+import java.util.Optional;
 
 
 public class PlayerGameController {
@@ -24,10 +30,9 @@ public class PlayerGameController {
             - wrong GIF on wrong letter input
             - add popup on game win
      */
-    @FXML
-    private ImageView characterImageView; // just the balloon
-    @FXML
-    private StackPane stackpane;
+    @FXML private ImageView characterImageView; // just the balloon
+    @FXML private StackPane stackpane;
+    @FXML private Button exitButton;
 
     // PATHS
     private static final String DEFAULT_CHARACTER_GIF = "/assets/gifs/defaultGIF.gif";
@@ -54,6 +59,10 @@ public class PlayerGameController {
         setDefaultCharacterGif();
         setClipping();
         //testGIFPlayback();
+
+        if (exitButton != null) {
+            exitButton.setOnAction(event -> handleExitGameAction());
+        }
     }
 
     private void setDefaultCharacterGif() {
@@ -115,6 +124,48 @@ public class PlayerGameController {
         }
         // setCharacterImage(DEFAULT_CHARACTER_GIF);
     }
+
+    private void handleExitGameAction() {
+        if (this.application == null || this.currentPlayer == null || this.currentGameDetails == null || this.gameService == null) {
+            System.err.println("Game controller is not properly initialized... Exit failed");
+
+            Alert errorAlert = new Alert(Alert.AlertType.ERROR);
+            errorAlert.setTitle("Application Error");
+            errorAlert.setHeaderText("Cannot Exit Game");
+            errorAlert.setContentText("A critical error occurred. Unable to process game exit functionality.");
+            errorAlert.showAndWait();
+            return;
+        }
+
+        Alert confirmationDialog = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmationDialog.setTitle("Confirm Exit");
+        confirmationDialog.setHeaderText("Leave Current Game");
+        confirmationDialog.setContentText("Are you sure you want to leave the game and return to the homepage?");
+
+        Optional<ButtonType> result = confirmationDialog.showAndWait();
+
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            System.out.println("Player " + currentPlayer.username + " confirmed to leave game ID: " + currentGameDetails.game_id);
+
+            stopCurrentAnimation();
+
+            try {
+                System.out.println("Notifying server: player " + currentPlayer.player_id + " leaving game " + currentGameDetails.game_id);
+                gameService.leaveGame(currentGameDetails.game_id, currentPlayer.player_id);
+                System.out.println("Successfully notified server about leaving game.");
+            } catch (Exception e) {
+                System.err.println("Error calling gameService.leaveGame(): " + e.getMessage());
+                e.printStackTrace();
+            }
+
+            Stage currentStage = (Stage) exitButton.getScene().getWindow();
+            application.showPlayerHomepage(currentPlayer, currentStage);
+        } else {
+            System.out.println("Player " + currentPlayer.username + " cancelled leaving the game.");
+        }
+    }
+
+    public Button getExitButton() { return exitButton; }
 
     // TEST
     /*
