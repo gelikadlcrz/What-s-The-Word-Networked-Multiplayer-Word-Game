@@ -196,7 +196,7 @@ public class PlayerLobbyController {
         clientLobbyTimer.play();
     }
 
-    private void stopClientLobbyTimer() {
+    public void stopClientLobbyTimer() {
         if (clientLobbyTimer != null) {
             clientLobbyTimer.stop();
             clientLobbyTimer = null;
@@ -339,21 +339,4 @@ public class PlayerLobbyController {
     private boolean isPlayerInLocalList(int playerId) {
         return playersInLobbyList.stream().anyMatch(p -> p.player_id == playerId);
     }
-
-    public void displayPlayerJoined(PlayerModel joinedPlayer) {
-        // TODO: Implement UI when another player joins the lobby
-    }
-
-    public void displayPlayerLeft(PlayerModel leftPlayer) {
-        // TODO: Implement UI update when player leaves lobby
-    }
-
-    public void displayGameStarting(GameModel gameDetails) {
-        // TODO: Implement UI changes when game is starting (wag muna agad agad siguro)
-    }
-
-    public void updateLobbyTimer(int remainingTime) {
-        // TODO: Time configuration UI implementation
-    }
 }
-

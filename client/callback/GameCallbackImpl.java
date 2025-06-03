@@ -20,12 +20,28 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onGameStart(GameModel game) {
+        System.out.println("[CALLBACK] onGameStart received. Players: " + Arrays.toString(game.player_ids));
 
+        Platform.runLater(() -> {
+            if (mainApplication != null) {
+                mainApplication.showPlayerGameScreen(game);
+            } else {
+                System.err.println("mainApplication is null. (onGameStart)");
+            }
+        });
     }
 
     @Override
     public void onGameEnd(GameModel game, PlayerModel winner) {
+        System.out.println("[CALLBACK] onGameEnd received. (Game ID: " + game.game_id + ") \nWINNER: " + (winner != null ? winner.username : "No winner (or draw)"));
 
+        Platform.runLater(() -> {
+            if (mainApplication != null) {
+                mainApplication.handleGameEnd(game, winner);
+            } else {
+                System.err.println("mainApplication is null. (onGameEnd)");
+            }
+        });
     }
 
     @Override
@@ -105,6 +121,7 @@ public class GameCallbackImpl extends GameCallbackPOA {
             });
         } else {
             // TODO Add other onError conditions here
+            System.err.println("[CALLBACK] Unhandled onError: " + errorMessage);
         }
     }
 }

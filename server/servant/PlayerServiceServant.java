@@ -429,39 +429,42 @@ public class PlayerServiceServant extends PlayerServicePOA {
         PlayerModel winner = null;
         if (game.player_ids.length == 1) {
             winner = registeredPlayersByID.get(game.player_ids[0]);
-            game.gameWinner_id = (winner != null) ? winner.player_id : -1;
-            System.out.println("Player " + (winner != null ? winner.username : "[ID:" + game.player_ids[0] + "]") + " wins by default.");
+            if (winner != null) {
+                game.gameWinner_id = winner.player_id;
+                System.out.println("Player " + winner.username + " (ID: " + winner.player_id + ") wins by default.");
+
+                // TODO Update win count to player here (increment total win count field) database involved
+                // winner.totalWinCount++;
+            }
         } else {
-            System.out.println("Game " + game.game_id + " ends with no winner.");
+            System.out.println("Game " + game.game_id + " ends with no winner as all players left or number of players is not 1.");
+            game.gameWinner_id = -1;
         }
 
         GameCallback leavingPlayerCb = playerCallbacks.get(playerIdWhoLeft); // notify leaving player
-        if (leavingPlayerCb != null) {
-            try {
-                leavingPlayerCb.onGameEnd(game, winner);
-            } catch (Exception e) {
-                System.err.println("Error notifying leaving player " + playerIdWhoLeft + " of game end: " + e.getMessage());
-            }
-        }
-
-        if (winner != null) { // since no other players are in the game, default winner
+        if (winner != null && winner.player_id != playerIdWhoLeft) {
             GameCallback winnerCb = playerCallbacks.get(winner.player_id);
             if (winnerCb != null) {
                 try {
+                    System.out.println("Notifying winner " + winner.username + " (ID: " + winner.player_id + ") of game end.");
                     winnerCb.onGameEnd(game, winner);
                 } catch (Exception e) {
                     System.err.println("Error notifying winner " + winner.player_id + " of game end: " + e.getMessage());
+                    e.printStackTrace();
                 }
             }
         }
-
         playerToGameMap.remove(playerIdWhoLeft);
 
         for (int pId : game.player_ids) {
             playerToGameMap.remove(pId);
         }
 
-        games.remove(game.game_id); // clean up
+        if (leavingPlayerDetails != null) {
+            playerToGameMap.remove(leavingPlayerDetails.player_id); // cleanup
+        }
+
+        games.remove(game.game_id); // clean up the game from active games list
     }
 
     // Helper method for pre-game round functions
@@ -487,7 +490,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
             if (callback != null) {
                 try {
-                    callback.onGameStart(game);
+                    callback.onGameStart(game); // Notifies clients about game starting and will be leaving lobby to switch to game view
                 } catch (Exception e) {
                     System.err.println("Error sending onGameStart to player " + playerIdInGame + " for game " + gameId + ": " + e.getMessage());
                 }
