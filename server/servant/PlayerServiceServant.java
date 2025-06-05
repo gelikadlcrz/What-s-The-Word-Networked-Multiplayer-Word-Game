@@ -9,6 +9,7 @@ import common.model.game.GameStatus;
 import common.model.player.PlayerModel;
 import common.services.game.GameCallback;
 import common.services.player.PlayerServicePOA;
+import database.DB;
 
 import java.util.*;
 import java.util.concurrent.*;
@@ -16,6 +17,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 public class PlayerServiceServant extends PlayerServicePOA {
+
+    DB database = new DB();
 
     // Instance variables for managing player and game sessions
     private final Map<String, PlayerModel> registeredPlayersByUsername; // Key = username, value = Player
@@ -505,7 +508,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     @Override
     public PlayerModel[] getLeaderboard(int topN) {
-        return new PlayerModel[0];
+        return database.viewRanking(topN);
     }
 
     @Override
