@@ -6,20 +6,22 @@ import common.model.player.PlayerModel;
 import common.services.game.GameService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Border;
-import javafx.scene.layout.BorderStroke;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 
@@ -47,6 +49,23 @@ public class PlayerGameController {
     private PlayerModel currentPlayer;
     private GameModel currentGameDetails;
     private GameService gameService;
+    private String currentWord;
+    private List<LetterController> letterControllerList = new ArrayList<>();
+
+
+    //letter buttons
+    @FXML
+    private Button a_button, b_button, c_button, d_button, e_button,
+            f_button, g_button, h_button, i_button, j_button,
+            k_button, l_button, m_button, n_button, o_button,
+            p_button, q_button, r_button, s_button, t_button,
+            u_button, v_button, w_button, x_button, y_button,
+            z_button;
+    @FXML
+    private GridPane letterBoxGrid;
+
+
+
 
     public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
         this.application = app;
@@ -64,6 +83,30 @@ public class PlayerGameController {
             exitButton.setOnAction(event -> handleExitGameAction());
         }
     }
+
+    public void setLetterBox(String word) {
+        this.currentWord = word;
+
+        letterBoxGrid.getChildren().clear(); // Clear existing boxes
+        letterBoxGrid.getColumnConstraints().clear(); // Optional: reset constraints
+
+        try {
+            for (int i = 0; i < word.length(); i++) {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/LetterBox.fxml"));
+                AnchorPane letterPane = loader.load();
+
+                LetterController letterController = loader.getController();
+                letterController.setLetter(' ');
+
+                letterControllerList.add(letterController);
+                // Add to grid
+                letterBoxGrid.add(letterPane, i, 0);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
 
     private void setDefaultCharacterGif() {
         setCharacterImage(DEFAULT_CHARACTER_GIF); // IDLE
@@ -166,6 +209,43 @@ public class PlayerGameController {
     }
 
     public Button getExitButton() { return exitButton; }
+
+
+    //handles letter button clicks
+    @FXML
+    void onLetterButtonClick(ActionEvent event) {
+        Button clickedButton = (Button) event.getSource();
+        String text = clickedButton.getText();
+
+        if (text != null && text.length() == 1) {
+            confirmLetter(text.charAt(0), clickedButton);
+        }
+    }
+
+
+    //for confirming correct letters
+    public void confirmLetter(char letter, Button clickedButton) {
+        letter = Character.toUpperCase(letter);
+        boolean matchFound = false;
+
+        for (int i = 0; i < currentWord.length(); i++) {
+            if (Character.toUpperCase(currentWord.charAt(i)) == letter) {
+                matchFound = true;
+                letterControllerList.get(i).setLetter(letter);
+            }
+        }
+
+        clickedButton.setDisable(true);
+        if (matchFound) {
+            clickedButton.setStyle("-fx-background-color: #6aaa64; -fx-text-fill: white;"); // green
+            playRightAnswerGIF();
+        } else {
+            clickedButton.setStyle("-fx-background-color: #d33f49; -fx-text-fill: white;"); // red
+            playWrongAnswerGIF();
+        }
+    }
+
+
 
     // TEST
     /*
