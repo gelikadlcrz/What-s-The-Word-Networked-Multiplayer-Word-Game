@@ -9,6 +9,8 @@ import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -69,10 +71,20 @@ public class PlayerGameController {
     @FXML
     private GridPane lifeGrid;
 
+    //timer
     @FXML
     private Text gameTimerText;
     private Timeline gameTimer;
-    private int secondsRemaining = 60;
+    private int secondsRemaining = 10;
+
+    //Main Vbox
+    @FXML
+    private VBox leftVBox;
+    @FXML
+    private VBox rightVBox;
+
+
+
 
 
     public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
@@ -160,13 +172,13 @@ public class PlayerGameController {
     }
 
     public void playRightAnswerGIF() {
-        showTemporaryImage(RIGHT_ANSWER_GIF, 1);
+        showTemporaryImage(RIGHT_ANSWER_GIF, 2);
     }
     public void playWrongAnswerGIF() {
-        showTemporaryImage(WRONG_ANSWER_GIF, 1);
+        showTemporaryImage(WRONG_ANSWER_GIF, 2);
     }
     public void playEndGIF() {
-        showTemporaryImage(END_GIF, 1);
+        showTemporaryImage(END_GIF, 2);
 
     }
 
@@ -272,6 +284,7 @@ public class PlayerGameController {
                 gameTimer.stop();
                 disableAllLetterButtons();
                 playEndGIF();
+                showLoadScreen();
             }
         }));
         gameTimer.setCycleCount(Timeline.INDEFINITE);
@@ -328,6 +341,61 @@ public class PlayerGameController {
         }
 
     }
+
+    //show load screen once timer is finished
+    public void showLoadScreen() {
+        try {
+            // Load the load screen FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameRoundLoadScreen.fxml"));
+            Parent loadScreen = loader.load();
+
+
+            GameRoundLoadScreenController controller = loader.getController();
+             controller.setWordTV(currentWord);
+             controller.setRoundCountTV("1"); //temporary
+
+            controller.startCountdown();
+            controller.setGameController(this);
+
+            // Clear the VBox and insert the load screen
+            rightVBox.getChildren().clear();
+            rightVBox.getChildren().add(loadScreen);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    //call after count down in round loading screen is finished
+    public void nextRound(){
+        //listener
+
+        //
+        Stage currentStage = (Stage) rightVBox.getScene().getWindow();
+        refreshWholeUI(currentStage);
+    }
+
+    public void refreshWholeUI(Stage stage) {
+        try {
+            // Load the original root layout
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerGame.fxml"));
+            Parent root = loader.load();
+
+            // Get the controller of the newly loaded scene
+            PlayerGameController controller = loader.getController();
+
+            controller.setLetterBox(currentWord);
+
+            // Set the scene to the current stage
+            stage.setScene(new Scene(root));
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+
 
 
 
