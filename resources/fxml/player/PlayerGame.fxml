@@ -64,7 +64,7 @@
                                           <Insets />
                                        </StackPane.margin>
                                     </Rectangle>
-                                    <Text fx:id="gameTimerText" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="10s">
+                                    <Text fx:id="gameTimerText" fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="60s">
                                        <font>
                                           <Font name="Poppins Bold" size="20.0" />
                                        </font>

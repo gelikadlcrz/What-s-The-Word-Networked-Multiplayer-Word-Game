@@ -16,12 +16,14 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 
@@ -67,6 +69,11 @@ public class PlayerGameController {
     @FXML
     private GridPane lifeGrid;
 
+    @FXML
+    private Text gameTimerText;
+    private Timeline gameTimer;
+    private int secondsRemaining = 60;
+
 
     public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
         this.application = app;
@@ -106,6 +113,8 @@ public class PlayerGameController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        startGameTimer();
     }
 
 
@@ -253,6 +262,32 @@ public class PlayerGameController {
         z_button.setDisable(true);
     }
 
+    //timer method
+    private void startGameTimer() {
+        gameTimer = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            secondsRemaining--;
+            gameTimerText.setText(String.valueOf(secondsRemaining));
+
+            if (secondsRemaining <= 0) {
+                gameTimer.stop();
+                disableAllLetterButtons();
+                playEndGIF();
+            }
+        }));
+        gameTimer.setCycleCount(Timeline.INDEFINITE);
+        gameTimer.play();
+    }
+
+    private boolean isWordFullyGuessed() {
+        for (LetterController controller : letterControllerList) {
+            if (Objects.equals(controller.getLetter(), " ")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
     //handles letter button clicks
     @FXML
     void onLetterButtonClick(ActionEvent event) {
@@ -286,6 +321,12 @@ public class PlayerGameController {
             decreaseLife();
             playWrongAnswerGIF();
         }
+
+        if (isWordFullyGuessed()) {
+            disableAllLetterButtons();
+            playEndGIF();
+        }
+
     }
 
 
