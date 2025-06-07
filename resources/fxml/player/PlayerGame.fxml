@@ -6,6 +6,7 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.RowConstraints?>
@@ -73,7 +74,74 @@
                                     <Insets top="20.0" />
                                  </HBox.margin>
                               </StackPane>
-                              <Button fx:id="exitButton" mnemonicParsing="false" style="-fx-background-color: transparent;">
+                              <FlowPane alignment="CENTER_LEFT" maxWidth="-Infinity" prefHeight="52.0" prefWidth="342.0">
+                                 <HBox.margin>
+                                    <Insets left="10.0" top="20.0" />
+                                 </HBox.margin>
+                                 <children>
+                                    <GridPane fx:id="lifeGrid" alignment="CENTER" prefHeight="38.0" prefWidth="359.0">
+                                      <columnConstraints>
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                        <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                          <ColumnConstraints hgrow="SOMETIMES" minWidth="10.0" prefWidth="100.0" />
+                                      </columnConstraints>
+                                      <rowConstraints>
+                                        <RowConstraints minHeight="10.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                                      </rowConstraints>
+                                       <FlowPane.margin>
+                                          <Insets />
+                                       </FlowPane.margin>
+                                       <children>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="2">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="4">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="3">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="5">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="6">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                          <ImageView fitHeight="42.0" fitWidth="42.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="7">
+                                             <image>
+                                                <Image url="@../../assets/heart.png" />
+                                             </image>
+                                          </ImageView>
+                                       </children>
+                                    </GridPane>
+                                 </children>
+                              </FlowPane>
+                              <Button fx:id="exitButton" mnemonicParsing="false" prefHeight="50.0" prefWidth="36.0" style="-fx-background-color: transparent;">
                                  <graphic>
                                     <ImageView fitHeight="46.0" fitWidth="41.0" pickOnBounds="true" preserveRatio="true">
                                        <image>
@@ -82,7 +150,7 @@
                                     </ImageView>
                                  </graphic>
                                  <HBox.margin>
-                                    <Insets left="350.0" top="20.0" />
+                                    <Insets left="10.0" top="20.0" />
                                  </HBox.margin>
                               </Button>
                            </children>
