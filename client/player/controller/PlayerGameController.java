@@ -64,7 +64,8 @@ public class PlayerGameController {
     @FXML
     private GridPane letterBoxGrid;
 
-
+    @FXML
+    private GridPane lifeGrid;
 
 
     public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
@@ -210,6 +211,47 @@ public class PlayerGameController {
 
     public Button getExitButton() { return exitButton; }
 
+    private void decreaseLife() {
+        int currentLives = lifeGrid.getChildren().size();
+
+        if (currentLives > 0) {
+            lifeGrid.getChildren().remove(currentLives - 1);
+        }
+
+        if (currentLives - 1 == 0) {
+            disableAllLetterButtons();
+        }
+    }
+
+    private void disableAllLetterButtons() {
+        // Disable all letter buttons
+        a_button.setDisable(true);
+        b_button.setDisable(true);
+        c_button.setDisable(true);
+        d_button.setDisable(true);
+        e_button.setDisable(true);
+        f_button.setDisable(true);
+        g_button.setDisable(true);
+        h_button.setDisable(true);
+        i_button.setDisable(true);
+        j_button.setDisable(true);
+        k_button.setDisable(true);
+        l_button.setDisable(true);
+        m_button.setDisable(true);
+        n_button.setDisable(true);
+        o_button.setDisable(true);
+        p_button.setDisable(true);
+        q_button.setDisable(true);
+        r_button.setDisable(true);
+        s_button.setDisable(true);
+        t_button.setDisable(true);
+        u_button.setDisable(true);
+        v_button.setDisable(true);
+        w_button.setDisable(true);
+        x_button.setDisable(true);
+        y_button.setDisable(true);
+        z_button.setDisable(true);
+    }
 
     //handles letter button clicks
     @FXML
@@ -241,6 +283,7 @@ public class PlayerGameController {
             playRightAnswerGIF();
         } else {
             clickedButton.setStyle("-fx-background-color: #d33f49; -fx-text-fill: white;"); // red
+            decreaseLife();
             playWrongAnswerGIF();
         }
     }
