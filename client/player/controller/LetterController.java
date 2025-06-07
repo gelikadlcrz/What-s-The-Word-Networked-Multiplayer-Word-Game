@@ -12,4 +12,8 @@ public class LetterController {
     public void setLetter(char c) {
         letterText.setText(String.valueOf(c));
     }
+
+    public String getLetter(){
+       return letterText.getText();
+    }
 }
