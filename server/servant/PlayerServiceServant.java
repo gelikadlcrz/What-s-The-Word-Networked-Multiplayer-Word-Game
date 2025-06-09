@@ -648,15 +648,14 @@ public class PlayerServiceServant extends PlayerServicePOA {
     //TODO: words should be from the set of sample words
     //randomizes random word
     private String pickRandomWord() {
-        String[] wordPool = { "hello", "bye", "hi"};
+        String[] wordPool = {"sunrise", "sunset", "morning", "afternoon", "evening", "night", "dawn", "dusk",
+                "midday", "midnight", "twilight", "noon", "daylight", "moonlight", "starry", "breakfast", "lunch",
+                "dinner", "coffee", "tea", "work", "play", "relax", "sleep", "dream", "wake", "exercise",
+                "sunshine", "cloudy", "rainy", "stormy", "clear", "breeze", "horizon", "glow", "shadows", "light",
+                "darkness"};
         int index = new java.util.Random().nextInt(wordPool.length);
         return wordPool[index];
     }
-
-
-
-
-
 
 
 

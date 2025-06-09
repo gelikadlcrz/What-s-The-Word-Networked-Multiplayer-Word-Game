@@ -77,7 +77,7 @@ public class PlayerGameController {
     @FXML
     private Text gameTimerText;
     private Timeline gameTimer;
-    private int secondsRemaining = 10;
+    private int secondsRemaining = 30;
 
     //Main Vbox
     @FXML
@@ -368,7 +368,7 @@ public class PlayerGameController {
                 // Load the load screen FXML
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameRoundLoadScreen.fxml"));
                 Parent loadScreen = loader.load();
-                String roundCount = String.valueOf(roundDetails.roundNumber - 1);
+                String roundCount = String.valueOf(roundDetails.roundNumber);
                 GameRoundLoadScreenController controller = loader.getController();
                 controller.setWordTV(roundDetails.wordToGuess);
                 controller.setRoundCountTV(roundCount); // Use the calculated roundCount
