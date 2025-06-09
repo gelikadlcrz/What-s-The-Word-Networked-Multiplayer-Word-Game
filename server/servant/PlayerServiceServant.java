@@ -488,17 +488,27 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         System.out.println("Notifying " + game.player_ids.length + " players in game " + gameId + " about game start.");
 
-        //sets the username of players
-        setPlayerModel(game);
+
+        System.out.println("player ids: " + Arrays.toString(game.player_ids));
+
+        game = setPlayerModel(game);
+
+
+        // Check the state of the game model and players
+        System.out.println("Game Model: " + game.game_id);
+        System.out.println("Players: " + Arrays.toString(game.players));
+
+        GameModel gameNew = setRoundDetails(game);
 
         for (int playerIdInGame : game.player_ids) {
             GameCallback callback = playerCallbacks.get(playerIdInGame);
 
             if (callback != null) {
                 try {
-                    callback.onGameStart(setRoundDetails(game)); // Notifies clients about game starting and will be leaving lobby to switch to game view
+                    callback.onGameStart(gameNew); // Notifies clients about game starting and will be leaving lobby to switch to game view
                 } catch (Exception e) {
                     System.err.println("Error sending onGameStart to player " + playerIdInGame + " for game " + gameId + ": " + e.getMessage());
+                    e.printStackTrace();
                 }
             } else {
                 System.err.println("Callback not found for player " + playerIdInGame + " in game " + gameId + " during start notification.");
@@ -510,7 +520,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     //for game leaderBoard
-    private void setPlayerModel(GameModel gameModel) {
+    private GameModel setPlayerModel(GameModel gameModel) {
         List<PlayerModel> players = new ArrayList<>();
 
         for (long playerId : gameModel.player_ids) {
@@ -529,31 +539,52 @@ public class PlayerServiceServant extends PlayerServicePOA {
         }
 
         gameModel.players = players.toArray(new PlayerModel[0]);
+
+        return gameModel;
     }
 
 
-    //method for setting round details
     private GameModel setRoundDetails(GameModel gameModel) {
+        // Ensure roundsPlayed is initialized
+        if (gameModel.roundsPlayed == null) {
+            gameModel.roundsPlayed = new GameRound[0];
+        }
+
+        // Create a new round
         GameRound newRound = new GameRound();
         newRound.roundNumber = gameModel.currentRoundNumber + 1;
-        newRound.wordToGuess= pickRandomWord(); // or whatever logic you have
-        newRound.roundWinner_id = Integer.parseInt(null);
+        newRound.wordToGuess = pickRandomWord(); // Ensure this returns a valid word
+
+        // Check if the wordToGuess is valid
+        if (newRound.wordToGuess == null || newRound.wordToGuess.isEmpty()) {
+            System.err.println("[ROUND SET] No valid word to guess for round " + newRound.roundNumber);
+            return gameModel; // Return early if no valid word
+        }
 
         gameModel.currentRoundNumber = newRound.roundNumber;
-        gameModel.roundsPlayed [newRound.roundNumber] = newRound;
 
-        System.out.println("[ROUND SET] Round " + newRound.roundNumber + " initialized for Game " + gameModel.game_id);
+        // Ensure roundsPlayed can grow
+        List<GameRound> updatedRounds = new ArrayList<>(Arrays.asList(gameModel.roundsPlayed));
+        updatedRounds.add(newRound);  // Append new round
+
+        gameModel.roundsPlayed = updatedRounds.toArray(new GameRound[0]); // Convert back to array if needed
+
+        System.out.println("[ROUND SET] Round " + newRound.roundNumber + " initialized for Game " + gameModel.game_id + " with word: " + newRound.wordToGuess);
+
+        // Update the game model in the map
         games.put(gameModel.game_id, gameModel);
+
         return gameModel;
     }
 
 
 
+
     public void onRoundWin(long game_id, long player_id) {
-        GameModel gameModel = games.get(game_id);
+        GameModel gameModel = games.get((int) game_id);
 
         // Set the round winner
-        games.get(game_id).roundsPlayed[gameModel.currentRoundNumber].roundWinner_id = (int) player_id;
+        games.get((int)game_id).roundsPlayed[gameModel.currentRoundNumber - 1].roundWinner_id = (int) player_id;
 
         // Increment the win count of the winning player
         for (PlayerModel player : gameModel.players) {
@@ -565,29 +596,48 @@ public class PlayerServiceServant extends PlayerServicePOA {
         }
 
         // Proceed to round end logic
-        onRoundEnd(game_id);
+        onRoundEnd(game_id, gameModel.currentRoundNumber);
     }
 
 
-    public void onRoundEnd(long game_id) {
-        GameModel gameModel = games.get(game_id);
+    public void onRoundEnd(long game_id, int round) {
+        System.out.println("Game exists: " + games);
+        GameModel gameModel = games.get((int) game_id);
         if (gameModel == null) {
             System.err.println("[ROUND END] Game ID " + game_id + " not found.");
             return;
         }
-        // Set up next round (without notifying yet)
-        setRoundDetails(gameModel); // This increments round and adds new GameRound
 
-        // Get next round details to send in callback
-        GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber];
+        // Defensive check: ensure round index is valid
+        if (round <= 0 || round > gameModel.roundsPlayed.length) {
+            System.err.println("[ROUND END] Invalid round number: " + round);
+            return;
+        }
 
-        // Notify all players in this game
+        GameRound currentRound = gameModel.roundsPlayed[round - 1];
+
+        // if already ended, skip
+        if (currentRound.roundEnded) {
+            System.out.println("[ROUND END] Round " + round + " already processed. Skipping.");
+            return;
+        }
+
+        //Mark as ended
+        currentRound.roundEnded = true;
+
+        // Set up next round
+        setRoundDetails(gameModel); // This increments round and adds a new GameRound
+
+        // Get next round details
+        GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
+
+        // Notify all players
         for (int playerId : gameModel.player_ids) {
             GameCallback callback = playerCallbacks.get(playerId);
 
             if (callback != null) {
                 try {
-                    callback.onRoundEnd(nextRound, gameModel); // Send next round info + previous round winner
+                    callback.onRoundEnd(nextRound, gameModel);
                 } catch (Exception e) {
                     System.err.println("[ROUND END] Failed to notify player " + playerId + ": " + e.getMessage());
                 }
@@ -596,16 +646,15 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
         }
 
-        GameRound endedRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
-
-        System.out.println("[ROUND END] Round " + endedRound.roundNumber + " ended. Winner: " + endedRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
+        System.out.println("[ROUND END] Round " + currentRound.roundNumber + " ended. Winner: " + currentRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
     }
+
 
 
     //TODO: words should be from the set of sample words
     //randomizes random word
     private String pickRandomWord() {
-        String[] wordPool = { "banana", "elephant", "guitar", "mountain", "puzzle" };
+        String[] wordPool = { "hello", "bye", "hi"};
         int index = new java.util.Random().nextInt(wordPool.length);
         return wordPool[index];
     }

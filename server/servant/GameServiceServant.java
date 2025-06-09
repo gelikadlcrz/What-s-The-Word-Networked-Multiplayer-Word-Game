@@ -33,8 +33,8 @@ public class GameServiceServant extends GameServicePOA {
     }
 
     @Override
-    public void notifyRoundEnd(int game_id, int player_id) {
-        playerService.onRoundEnd(game_id);
+    public void notifyRoundEnd(int game_id, int round) {
+        playerService.onRoundEnd(game_id, round);
     }
 
     @Override

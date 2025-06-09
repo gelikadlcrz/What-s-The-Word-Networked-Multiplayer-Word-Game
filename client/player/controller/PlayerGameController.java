@@ -7,6 +7,7 @@ import common.model.player.PlayerModel;
 import common.services.game.GameService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -352,30 +353,28 @@ public class PlayerGameController {
 
     }
 
-    //show load screen once timer is finished
-    public void showLoadScreen(GameRound roundDetails, String roundWinner) {
-        try {
-            // Load the load screen FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameRoundLoadScreen.fxml"));
-            Parent loadScreen = loader.load();
-
-            String roundCount = String.valueOf(roundDetails.roundNumber - 1);
-
-            GameRoundLoadScreenController controller = loader.getController();
-             controller.setWordTV(currentWord);
-             controller.setRoundCountTV("1");
-             controller.setRoundWinner(roundWinner);
-
-            controller.startCountdown();
-            controller.setGameController(this);
-
-            // Clear the VBox and insert the load screen
-            rightVBox.getChildren().clear();
-            rightVBox.getChildren().add(loadScreen);
-
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+    public void showLoadScreen(GameRound roundDetails, String roundWinner, GameModel gameModel) {
+        this.currentGameDetails = gameModel;
+        // Use Platform.runLater to ensure this code runs on the JavaFX Application Thread
+        Platform.runLater(() -> {
+            try {
+                // Load the load screen FXML
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameRoundLoadScreen.fxml"));
+                Parent loadScreen = loader.load();
+                String roundCount = String.valueOf(roundDetails.roundNumber - 1);
+                GameRoundLoadScreenController controller = loader.getController();
+                controller.setWordTV(currentWord);
+                controller.setRoundCountTV(roundCount); // Use the calculated roundCount
+                controller.setRoundWinner(roundWinner);
+                controller.startCountdown();
+                controller.setGameController(this);
+                // Clear the VBox and insert the load screen
+                rightVBox.getChildren().clear();
+                rightVBox.getChildren().add(loadScreen);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     public void setRoundDetails(GameRound gameRound){
@@ -383,10 +382,22 @@ public class PlayerGameController {
     }
 
     //call after count down in round loading screen is finished
-    public void nextRound(){
-        Stage currentStage = (Stage) rightVBox.getScene().getWindow();
+    public void nextRound() {
+        Scene scene = rightVBox.getScene();
+        if (scene == null) {
+            System.err.println("Scene is null. Cannot retrieve the Stage.");
+            return;
+        }
+
+        Stage currentStage = (Stage) scene.getWindow();
+        if (currentStage == null) {
+            System.err.println("Current stage is null.");
+            return; // Handle the error appropriately
+        }
+
         refreshWholeUI(currentStage);
     }
+
 
     public void refreshWholeUI(Stage stage) {
         try {
@@ -415,7 +426,7 @@ public class PlayerGameController {
     }
 
     private void notifyRoundEndToServer(){
-        gameService.notifyRoundEnd(currentGameDetails.game_id, currentPlayer.player_id);
+        gameService.notifyRoundEnd(currentGameDetails.game_id, currentGameDetails.currentRoundNumber);
     }
 
 

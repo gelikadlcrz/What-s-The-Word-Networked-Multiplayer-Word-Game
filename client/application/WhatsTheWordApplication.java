@@ -335,7 +335,7 @@ public class WhatsTheWordApplication extends Application {
 
             int roundNumber = gameDetails.currentRoundNumber;
 
-            String word = gameDetails.roundsPlayed[roundNumber].wordToGuess;
+            String word = gameDetails.roundsPlayed[roundNumber - 1].wordToGuess;
 
             controller.initData(this, currentPlayerSession, gameDetails, getGameService());
             controller.setLetterBox(word);

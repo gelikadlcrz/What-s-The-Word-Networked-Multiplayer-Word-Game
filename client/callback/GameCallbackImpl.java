@@ -72,7 +72,7 @@ public class GameCallbackImpl extends GameCallbackPOA {
             }
         }
 
-        gameController.showLoadScreen(lastRound, winnerUserName);
+        gameController.showLoadScreen(lastRound, winnerUserName, roundWinnerDetails);
     }
 
     @Override
