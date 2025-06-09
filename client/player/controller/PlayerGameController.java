@@ -84,6 +84,8 @@ public class PlayerGameController {
     private VBox leftVBox;
     @FXML
     private VBox rightVBox;
+    @FXML
+    private HBox primaryHbox;
 
 
 
@@ -289,6 +291,7 @@ public class PlayerGameController {
                 gameTimer.stop();
                 disableAllLetterButtons();
                 playEndGIF();
+                gameTimer.stop();
                 notifyRoundEndToServer();
             }
         }));
@@ -343,6 +346,7 @@ public class PlayerGameController {
         if (isWordFullyGuessed()) {
             disableAllLetterButtons();
             playEndGIF();
+            gameTimer.stop();
             notifyWinToServer();
         }
 
@@ -355,6 +359,8 @@ public class PlayerGameController {
 
     public void showLoadScreen(GameRound roundDetails, String roundWinner, GameModel gameModel) {
         this.currentGameDetails = gameModel;
+        int nxtRound = gameModel.roundsPlayed.length - 1;
+        setRoundDetails(gameModel.roundsPlayed[nxtRound]);
         // Use Platform.runLater to ensure this code runs on the JavaFX Application Thread
         Platform.runLater(() -> {
             try {
@@ -363,7 +369,7 @@ public class PlayerGameController {
                 Parent loadScreen = loader.load();
                 String roundCount = String.valueOf(roundDetails.roundNumber - 1);
                 GameRoundLoadScreenController controller = loader.getController();
-                controller.setWordTV(currentWord);
+                controller.setWordTV(roundDetails.wordToGuess);
                 controller.setRoundCountTV(roundCount); // Use the calculated roundCount
                 controller.setRoundWinner(roundWinner);
                 controller.startCountdown();
@@ -383,7 +389,7 @@ public class PlayerGameController {
 
     //call after count down in round loading screen is finished
     public void nextRound() {
-        Scene scene = rightVBox.getScene();
+        Scene scene = primaryHbox.getScene();
         if (scene == null) {
             System.err.println("Scene is null. Cannot retrieve the Stage.");
             return;
