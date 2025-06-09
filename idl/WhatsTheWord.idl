@@ -32,6 +32,7 @@ module common {
                 long startTime;
                 long endTime;
                 long roundWinner_id; // Maybe use a negative value if there is no winner
+                boolean roundEnded;
             };
 
             struct GameModel {
@@ -111,7 +112,7 @@ module common {
 
                 boolean leaveGame(in long game_id, in long player_id);
 
-                void notifyRoundEnd(in long game_id, in long player_id);
+                void notifyRoundEnd(in long game_id, in long round);
                 void notifyRoundWin(in long game_id, in long player_id);
                 void notifyRoundStart(in long game_id, in long player_id);
             };
