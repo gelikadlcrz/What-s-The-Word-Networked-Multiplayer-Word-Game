@@ -58,19 +58,22 @@ public class GameCallbackImpl extends GameCallbackPOA {
     @Override
     public void onRoundEnd(GameRound roundDetails, GameModel roundWinnerDetails) {
         // Get the current round (just ended)
-        int lastRoundNumber = (int) roundWinnerDetails.currentRoundNumber - 1;
+        int lastRoundNumber = (int) roundWinnerDetails.roundsPlayed.length - 2;
         GameRound lastRound = roundWinnerDetails.roundsPlayed[lastRoundNumber];
 
         long winnerId = lastRound.roundWinner_id;
         String winnerUserName = "No winner";
 
         // Find winner's username from the gameModel.players list
-        for (PlayerModel player : roundWinnerDetails.players) {
-            if (player.player_id == winnerId) {
-                winnerUserName = player.username;
-                break;
-            }
-        }
+//        for (PlayerModel player : roundWinnerDetails.players) {
+//            if (player.player_id == winnerId) {
+//                winnerUserName = player.username;
+//                break;
+//            }
+//        }
+
+        if(winnerId != 0) winnerUserName = String.valueOf(winnerId);
+
 
         gameController.showLoadScreen(lastRound, winnerUserName, roundWinnerDetails);
     }
