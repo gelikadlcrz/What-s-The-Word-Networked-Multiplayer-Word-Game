@@ -369,7 +369,7 @@ public class PlayerGameController {
                 Parent loadScreen = loader.load();
                 String roundCount = String.valueOf(roundDetails.roundNumber - 1);
                 GameRoundLoadScreenController controller = loader.getController();
-                controller.setWordTV(currentWord);
+                controller.setWordTV(roundDetails.wordToGuess);
                 controller.setRoundCountTV(roundCount); // Use the calculated roundCount
                 controller.setRoundWinner(roundWinner);
                 controller.startCountdown();
