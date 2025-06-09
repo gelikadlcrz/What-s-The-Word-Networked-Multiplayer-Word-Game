@@ -160,6 +160,10 @@ public class WhatsTheWordApplication extends Application {
         return gameCallback;
     }
 
+    public GameCallbackImpl getGameCallbackImpl(){
+        return gameCallbackImpl;
+    }
+
     public PlayerModel getCurrentPlayerSession() {
         return currentPlayerSession;
     }
@@ -329,7 +333,12 @@ public class WhatsTheWordApplication extends Application {
                 return;
             }
 
+            int roundNumber = gameDetails.currentRoundNumber;
+
+            String word = gameDetails.roundsPlayed[roundNumber].wordToGuess;
+
             controller.initData(this, currentPlayerSession, gameDetails, getGameService());
+            controller.setLetterBox(word);
             setActiveController(controller);
 
             Scene scene = new Scene(root);

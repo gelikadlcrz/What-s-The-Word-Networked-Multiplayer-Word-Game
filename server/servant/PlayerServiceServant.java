@@ -488,12 +488,15 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         System.out.println("Notifying " + game.player_ids.length + " players in game " + gameId + " about game start.");
 
+        //sets the username of players
+        setPlayerModel(game);
+
         for (int playerIdInGame : game.player_ids) {
             GameCallback callback = playerCallbacks.get(playerIdInGame);
 
             if (callback != null) {
                 try {
-                    callback.onGameStart(game); // Notifies clients about game starting and will be leaving lobby to switch to game view
+                    callback.onGameStart(setRoundDetails(game)); // Notifies clients about game starting and will be leaving lobby to switch to game view
                 } catch (Exception e) {
                     System.err.println("Error sending onGameStart to player " + playerIdInGame + " for game " + gameId + ": " + e.getMessage());
                 }
@@ -505,6 +508,114 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         // TODO: Game round functionalties
     }
+
+    //for game leaderBoard
+    private void setPlayerModel(GameModel gameModel) {
+        List<PlayerModel> players = new ArrayList<>();
+
+        for (long playerId : gameModel.player_ids) {
+            PlayerModel fullPlayer = registeredPlayersByID.get(playerId);
+            if (fullPlayer != null) {
+                PlayerModel basicPlayer = new PlayerModel();
+                basicPlayer.player_id = fullPlayer.player_id;
+                basicPlayer.username = fullPlayer.username;
+                basicPlayer.password = ""; // or null if password is not needed
+                basicPlayer.totalWinCount = 0; // or use fullPlayer.totalWinCount if needed
+
+                players.add(basicPlayer);
+            } else {
+                System.err.println("PlayerModel not found for player ID: " + playerId);
+            }
+        }
+
+        gameModel.players = players.toArray(new PlayerModel[0]);
+    }
+
+
+    //method for setting round details
+    private GameModel setRoundDetails(GameModel gameModel) {
+        GameRound newRound = new GameRound();
+        newRound.roundNumber = gameModel.currentRoundNumber + 1;
+        newRound.wordToGuess= pickRandomWord(); // or whatever logic you have
+        newRound.roundWinner_id = Integer.parseInt(null);
+
+        gameModel.currentRoundNumber = newRound.roundNumber;
+        gameModel.roundsPlayed [newRound.roundNumber] = newRound;
+
+        System.out.println("[ROUND SET] Round " + newRound.roundNumber + " initialized for Game " + gameModel.game_id);
+        games.put(gameModel.game_id, gameModel);
+        return gameModel;
+    }
+
+
+
+    public void onRoundWin(long game_id, long player_id) {
+        GameModel gameModel = games.get(game_id);
+
+        // Set the round winner
+        games.get(game_id).roundsPlayed[gameModel.currentRoundNumber].roundWinner_id = (int) player_id;
+
+        // Increment the win count of the winning player
+        for (PlayerModel player : gameModel.players) {
+            if (player.player_id == player_id) {
+                player.totalWinCount += 1;
+                System.out.println("Updated win count for " + player.username + ": " + player.totalWinCount);
+                break;
+            }
+        }
+
+        // Proceed to round end logic
+        onRoundEnd(game_id);
+    }
+
+
+    public void onRoundEnd(long game_id) {
+        GameModel gameModel = games.get(game_id);
+        if (gameModel == null) {
+            System.err.println("[ROUND END] Game ID " + game_id + " not found.");
+            return;
+        }
+        // Set up next round (without notifying yet)
+        setRoundDetails(gameModel); // This increments round and adds new GameRound
+
+        // Get next round details to send in callback
+        GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber];
+
+        // Notify all players in this game
+        for (int playerId : gameModel.player_ids) {
+            GameCallback callback = playerCallbacks.get(playerId);
+
+            if (callback != null) {
+                try {
+                    callback.onRoundEnd(nextRound, gameModel); // Send next round info + previous round winner
+                } catch (Exception e) {
+                    System.err.println("[ROUND END] Failed to notify player " + playerId + ": " + e.getMessage());
+                }
+            } else {
+                System.err.println("[ROUND END] No callback for player ID " + playerId);
+            }
+        }
+
+        GameRound endedRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
+
+        System.out.println("[ROUND END] Round " + endedRound.roundNumber + " ended. Winner: " + endedRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
+    }
+
+
+    //TODO: words should be from the set of sample words
+    //randomizes random word
+    private String pickRandomWord() {
+        String[] wordPool = { "banana", "elephant", "guitar", "mountain", "puzzle" };
+        int index = new java.util.Random().nextInt(wordPool.length);
+        return wordPool[index];
+    }
+
+
+
+
+
+
+
 
     @Override
     public PlayerModel[] getLeaderboard(int topN) {

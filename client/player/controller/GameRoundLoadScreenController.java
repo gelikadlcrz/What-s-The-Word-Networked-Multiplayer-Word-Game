@@ -20,8 +20,15 @@ public class GameRoundLoadScreenController {
     @FXML
     private Text wordTV;
 
+
+    @FXML
+    private Text roundWinner;
+
     private PlayerGameController gameController;
 
+    public void setRoundWinner(String roundWinner) {
+        this.roundWinner.setText(roundWinner);
+    }
     public void setGameController(PlayerGameController gameController) {
         this.gameController = gameController;
     }

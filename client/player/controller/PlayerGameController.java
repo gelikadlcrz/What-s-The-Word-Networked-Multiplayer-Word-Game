@@ -2,6 +2,7 @@ package player.controller;
 
 import application.WhatsTheWordApplication;
 import common.model.game.GameModel;
+import common.model.game.GameRound;
 import common.model.player.PlayerModel;
 import common.services.game.GameService;
 import javafx.animation.KeyFrame;
@@ -92,6 +93,7 @@ public class PlayerGameController {
         this.currentPlayer = player;
         this.currentGameDetails = gameDetails;
         this.gameService = gameService;
+        app.getGameCallbackImpl().setPlayerGameController(this);
     }
 
     public void initialize() {
@@ -102,6 +104,10 @@ public class PlayerGameController {
         if (exitButton != null) {
             exitButton.setOnAction(event -> handleExitGameAction());
         }
+    }
+
+    public void setCurrentWord(String currentWord) {
+        this.currentWord = currentWord;
     }
 
     public void setLetterBox(String word) {
@@ -128,8 +134,6 @@ public class PlayerGameController {
 
         startGameTimer();
     }
-
-
     private void setDefaultCharacterGif() {
         setCharacterImage(DEFAULT_CHARACTER_GIF); // IDLE
     }
@@ -284,7 +288,7 @@ public class PlayerGameController {
                 gameTimer.stop();
                 disableAllLetterButtons();
                 playEndGIF();
-                showLoadScreen();
+                notifyRoundEndToServer();
             }
         }));
         gameTimer.setCycleCount(Timeline.INDEFINITE);
@@ -338,21 +342,29 @@ public class PlayerGameController {
         if (isWordFullyGuessed()) {
             disableAllLetterButtons();
             playEndGIF();
+            notifyWinToServer();
         }
 
     }
 
+    //sets the round details
+    public void setRoundDetails(){
+
+    }
+
     //show load screen once timer is finished
-    public void showLoadScreen() {
+    public void showLoadScreen(GameRound roundDetails, String roundWinner) {
         try {
             // Load the load screen FXML
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameRoundLoadScreen.fxml"));
             Parent loadScreen = loader.load();
 
+            String roundCount = String.valueOf(roundDetails.roundNumber - 1);
 
             GameRoundLoadScreenController controller = loader.getController();
              controller.setWordTV(currentWord);
-             controller.setRoundCountTV("1"); //temporary
+             controller.setRoundCountTV("1");
+             controller.setRoundWinner(roundWinner);
 
             controller.startCountdown();
             controller.setGameController(this);
@@ -366,11 +378,12 @@ public class PlayerGameController {
         }
     }
 
+    public void setRoundDetails(GameRound gameRound){
+        setCurrentWord(gameRound.wordToGuess);
+    }
+
     //call after count down in round loading screen is finished
     public void nextRound(){
-        //listener
-
-        //
         Stage currentStage = (Stage) rightVBox.getScene().getWindow();
         refreshWholeUI(currentStage);
     }
@@ -385,6 +398,8 @@ public class PlayerGameController {
             PlayerGameController controller = loader.getController();
 
             controller.setLetterBox(currentWord);
+            controller.initData(application, currentPlayer, currentGameDetails, gameService);
+            controller.initialize();
 
             // Set the scene to the current stage
             stage.setScene(new Scene(root));
@@ -393,6 +408,14 @@ public class PlayerGameController {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    private void notifyWinToServer(){
+        gameService.notifyRoundWin(currentGameDetails.game_id, currentPlayer.player_id);
+    }
+
+    private void notifyRoundEndToServer(){
+        gameService.notifyRoundEnd(currentGameDetails.game_id, currentPlayer.player_id);
     }
 
 
