@@ -39,6 +39,9 @@ public class PlayerServiceServant extends PlayerServicePOA {
     private final ScheduledExecutorService lobbyTimeoutScheduler;
     private final Map<Integer, ScheduledFuture<?>> lobbyReadyCheckTasks;
 
+    private final Set<String> endedRounds = Collections.synchronizedSet(new HashSet<>());
+
+
     public PlayerServiceServant() {
         registeredPlayersByUsername = new ConcurrentHashMap<>();
         registeredPlayersByID = new ConcurrentHashMap<>();
@@ -601,40 +604,26 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
 
     public void onRoundEnd(long game_id, int round) {
-        System.out.println("Game exists: " + games);
+        String roundKey = game_id + "-" + round;
+
+        // If round already ended, skip
+        if (!endedRounds.add(roundKey)) {
+            System.out.println("[ROUND END] Skipping duplicate call for round: " + roundKey);
+            return;
+        }
+
         GameModel gameModel = games.get((int) game_id);
         if (gameModel == null) {
             System.err.println("[ROUND END] Game ID " + game_id + " not found.");
             return;
         }
 
-        // Defensive check: ensure round index is valid
-        if (round <= 0 || round > gameModel.roundsPlayed.length) {
-            System.err.println("[ROUND END] Invalid round number: " + round);
-            return;
-        }
+        setRoundDetails(gameModel); // Prepare next round
 
-        GameRound currentRound = gameModel.roundsPlayed[round - 1];
-
-        // if already ended, skip
-        if (currentRound.roundEnded) {
-            System.out.println("[ROUND END] Round " + round + " already processed. Skipping.");
-            return;
-        }
-
-        //Mark as ended
-        currentRound.roundEnded = true;
-
-        // Set up next round
-        setRoundDetails(gameModel); // This increments round and adds a new GameRound
-
-        // Get next round details
         GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
 
-        // Notify all players
         for (int playerId : gameModel.player_ids) {
             GameCallback callback = playerCallbacks.get(playerId);
-
             if (callback != null) {
                 try {
                     callback.onRoundEnd(nextRound, gameModel);
@@ -646,7 +635,8 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
         }
 
-        System.out.println("[ROUND END] Round " + currentRound.roundNumber + " ended. Winner: " + currentRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
+        GameRound endedRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
+        System.out.println("[ROUND END] Round " + endedRound.roundNumber + " ended. Winner: " + endedRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
     }
 
 

@@ -19,7 +19,7 @@
 
 <AnchorPane prefHeight="600" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerGameController">
    <children>
-      <HBox alignment="CENTER" layoutX="2.0" layoutY="68.0" prefHeight="444.0" prefWidth="900.0" AnchorPane.bottomAnchor="88.0" AnchorPane.leftAnchor="2.0" AnchorPane.rightAnchor="-2.0" AnchorPane.topAnchor="88.0">
+      <HBox fx:id="primaryHbox" alignment="CENTER" layoutX="2.0" layoutY="68.0" prefHeight="444.0" prefWidth="900.0" AnchorPane.bottomAnchor="88.0" AnchorPane.leftAnchor="2.0" AnchorPane.rightAnchor="-2.0" AnchorPane.topAnchor="88.0">
          <children>
             <VBox fx:id="leftVBox" alignment="CENTER" prefHeight="424.0" prefWidth="251.0" style="-fx-background-color: #ffffff; -fx-background-radius: 10;">
                <HBox.margin>
