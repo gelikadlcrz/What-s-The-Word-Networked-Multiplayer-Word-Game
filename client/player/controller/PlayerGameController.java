@@ -358,6 +358,7 @@ public class PlayerGameController {
     }
 
     public void showLoadScreen(GameRound roundDetails, String roundWinner, GameModel gameModel) {
+        gameTimer.stop(); // ensures that timer stops
         this.currentGameDetails = gameModel;
         int nxtRound = gameModel.roundsPlayed.length - 1;
         setRoundDetails(gameModel.roundsPlayed[nxtRound]);
@@ -369,7 +370,7 @@ public class PlayerGameController {
                 Parent loadScreen = loader.load();
                 String roundCount = String.valueOf(roundDetails.roundNumber - 1);
                 GameRoundLoadScreenController controller = loader.getController();
-                controller.setWordTV(currentWord);
+                controller.setWordTV(roundDetails.wordToGuess);
                 controller.setRoundCountTV(roundCount); // Use the calculated roundCount
                 controller.setRoundWinner(roundWinner);
                 controller.startCountdown();

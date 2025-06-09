@@ -583,11 +583,11 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
 
 
-    public void onRoundWin(long game_id, long player_id) {
+    public synchronized void onRoundWin(long game_id, long player_id) {
         GameModel gameModel = games.get((int) game_id);
 
         // Set the round winner
-        games.get((int)game_id).roundsPlayed[gameModel.currentRoundNumber - 1].roundWinner_id = (int) player_id;
+        games.get((int) game_id).roundsPlayed[gameModel.currentRoundNumber - 1].roundWinner_id = (int) player_id;
 
         // Increment the win count of the winning player
         for (PlayerModel player : gameModel.players) {
@@ -602,8 +602,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
         onRoundEnd(game_id, gameModel.currentRoundNumber);
     }
 
-
-    public void onRoundEnd(long game_id, int round) {
+    public synchronized void onRoundEnd(long game_id, int round) {
         String roundKey = game_id + "-" + round;
 
         // If round already ended, skip
@@ -615,6 +614,11 @@ public class PlayerServiceServant extends PlayerServicePOA {
         GameModel gameModel = games.get((int) game_id);
         if (gameModel == null) {
             System.err.println("[ROUND END] Game ID " + game_id + " not found.");
+            return;
+        }
+
+        if (gameModel.roundsPlayed[round - 1].roundEnded) {
+            System.err.println("[ROUND END] Skipping duplicate call for round: " + round);
             return;
         }
 
