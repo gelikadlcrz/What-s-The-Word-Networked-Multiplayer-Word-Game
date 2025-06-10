@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+<AnchorPane prefHeight="420.0" prefWidth="555.0" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.GameRoundLoadScreenController">
+   <children>
+      <VBox alignment="TOP_CENTER" prefHeight="420.0" prefWidth="555.0">
+         <children>
+            <Text fill="#6574f7" strokeType="OUTSIDE" strokeWidth="0.0" text="THE ANSWER WAS:" textAlignment="CENTER" wrappingWidth="233.08175659179688">
+               <font>
+                  <Font name="Baskerville Old Face" size="24.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="60.0" />
+               </VBox.margin>
+            </Text>
+            <Text fx:id="wordTV" fill="#6574f7" layoutX="171.0" layoutY="48.0" strokeType="OUTSIDE" strokeWidth="0.0" text="WORD" textAlignment="CENTER" wrappingWidth="523.4815979003906">
+               <font>
+                  <Font name="Impact" size="56.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="15.0" />
+               </VBox.margin>
+            </Text>
+            <Text fx:id="countDownTV" fill="#6574f7" strokeType="OUTSIDE" strokeWidth="0.0" text="Next round starts in 10s..." textAlignment="CENTER" wrappingWidth="226.68173217773438">
+               <font>
+                  <Font size="18.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="30.0" />
+               </VBox.margin>
+            </Text>
+            <Text fill="#6574f7" layoutX="174.0" layoutY="269.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Rounds Completed:" textAlignment="CENTER" wrappingWidth="226.68173217773438">
+               <font>
+                  <Font size="18.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="20.0" />
+               </VBox.margin>
+            </Text>
+            <Text fx:id="roundCountTV" fill="#6574f7" stroke="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="1/10" textAlignment="CENTER" wrappingWidth="144.8121795654297">
+               <font>
+                  <Font name="Poppins Bold" size="28.0" />
+               </font>
+            </Text>
+            <Text fill="#6574f7" strokeType="OUTSIDE" strokeWidth="0.0" text="Round Winner:" textAlignment="CENTER" wrappingWidth="226.68173217773438">
+               <font>
+                  <Font size="18.0" />
+               </font>
+               <VBox.margin>
+                  <Insets top="20.0" />
+               </VBox.margin>
+            </Text>
+            <Text fx:id="roundWinner" fill="#6574f7" layoutX="174.0" layoutY="360.0" strokeType="OUTSIDE" strokeWidth="0.0" textAlignment="CENTER" wrappingWidth="226.68173217773438">
+               <font>
+                  <Font size="18.0" />
+               </font>
+            </Text>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>

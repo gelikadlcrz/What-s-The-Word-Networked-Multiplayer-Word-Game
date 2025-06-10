@@ -17,7 +17,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="600" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerGameController">
+<AnchorPane prefHeight="600" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerGameController">
    <children>
       <HBox fx:id="primaryHbox" alignment="CENTER" layoutX="2.0" layoutY="68.0" prefHeight="444.0" prefWidth="900.0" AnchorPane.bottomAnchor="88.0" AnchorPane.leftAnchor="2.0" AnchorPane.rightAnchor="-2.0" AnchorPane.topAnchor="88.0">
          <children>

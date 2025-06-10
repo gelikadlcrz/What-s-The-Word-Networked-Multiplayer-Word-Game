@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+<?import javafx.scene.text.Text?>
+
+
+<AnchorPane prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerLobbyController">
+   <children>
+      <VBox alignment="CENTER" fillWidth="false" layoutX="221.0" layoutY="176.0" prefHeight="297.0" prefWidth="467.0" style="-fx-background-color: #ffffff; -fx-background-radius: 10;">
+         <children>
+            <HBox alignment="CENTER" prefHeight="61.0" prefWidth="569.0">
+               <children>
+                  <ImageView fitHeight="30.0" fitWidth="30.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../assets/heartSeachIcon.png" />
+                     </image>
+                  </ImageView>
+                  <Text fx:id="lobbyStatusText" fill="#6574f7" strokeType="OUTSIDE" strokeWidth="0.0" text="Waiting for players ..." wrappingWidth="226.68173217773438">
+                     <font>
+                        <Font name="Poppins Bold" size="18.0" />
+                     </font>
+                     <HBox.margin>
+                        <Insets left="8.0" />
+                     </HBox.margin>
+                  </Text>
+                  <Text fx:id="lobbyTimer" fill="WHITE" stroke="#dd63d3" strokeType="OUTSIDE" strokeWidth="2.0" text="10s" textAlignment="RIGHT" wrappingWidth="72.11083984375">
+                     <HBox.margin>
+                        <Insets left="80.0" />
+                     </HBox.margin>
+                     <font>
+                        <Font name="Poppins Bold" size="18.0" />
+                     </font>
+                  </Text>
+               </children>
+               <opaqueInsets>
+                  <Insets />
+               </opaqueInsets>
+               <VBox.margin>
+                  <Insets top="15.0" />
+               </VBox.margin>
+            </HBox>
+            <VBox prefHeight="135.0" prefWidth="447.0">
+               <children>
+                  <HBox alignment="CENTER" prefHeight="43.0" prefWidth="447.0">
+                     <children>
+                        <Text fx:id="playerCountText" fill="#6574f7" stroke="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="1/5" textAlignment="CENTER" wrappingWidth="144.8121795654297">
+                           <font>
+                              <Font name="Poppins Bold" size="28.0" />
+                           </font>
+                           <HBox.margin>
+                              <Insets top="20.0" />
+                           </HBox.margin>
+                        </Text>
+                     </children>
+                  </HBox>
+                  <HBox alignment="CENTER" prefHeight="72.0" prefWidth="447.0" spacing="5.0">
+                     <children>
+                        <ImageView fx:id="naviImageOne" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/naviHead.png" />
+                           </image>
+                        </ImageView>
+                        <ImageView fx:id="naviImageTwo" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/naviHeadGrey.png" />
+                           </image>
+                        </ImageView>
+                        <ImageView fx:id="naviImageThree" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/naviHeadGrey.png" />
+                           </image>
+                        </ImageView>
+                        <ImageView fx:id="naviImageFour" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/naviHeadGrey.png" />
+                           </image>
+                        </ImageView>
+                        <ImageView fx:id="naviImageFive" fitHeight="53.0" fitWidth="55.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/naviHeadGrey.png" />
+                           </image>
+                        </ImageView>
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+            <HBox alignment="CENTER" prefHeight="69.0" prefWidth="467.0">
+               <children>
+                  <Button fx:id="readyButton" graphicTextGap="0.0" mnemonicParsing="false" prefHeight="39.0" prefWidth="104.0" style="-fx-background-color: transparent;">
+                     <graphic>
+                        <ImageView fitHeight="37.0" fitWidth="102.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/readyBtnImage.png" />
+                           </image>
+                        </ImageView>
+                     </graphic>
+                     <HBox.margin>
+                        <Insets bottom="5.0" />
+                     </HBox.margin>
+                  </Button>
+               </children>
+            </HBox>
+         </children>
+      </VBox>
+      <Button fx:id="backButton" layoutX="182.0" layoutY="127.0" mnemonicParsing="false" prefHeight="31.0" prefWidth="75.0" style="-fx-background-color: transparent;">
+         <graphic>
+            <ImageView  fitHeight="32.0" fitWidth="71.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../assets/backImage.png" />
+               </image>
+            </ImageView>
+         </graphic>
+      </Button>
+   </children>
+</AnchorPane>

@@ -10,7 +10,7 @@
 <?import javafx.scene.layout.VBox?>
 
 
-<AnchorPane prefHeight="424.0" prefWidth="251.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.GameScoreBoardController">
+<AnchorPane prefHeight="424.0" prefWidth="251.0" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.GameScoreBoardController">
    <children>
       <VBox alignment="TOP_CENTER" prefHeight="417.0" prefWidth="251.0">
          <children>

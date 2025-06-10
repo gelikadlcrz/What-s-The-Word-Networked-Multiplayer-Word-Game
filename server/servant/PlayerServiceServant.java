@@ -575,7 +575,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         gameModel.roundsPlayed = updatedRounds.toArray(new GameRound[0]); // Convert back to array if needed
 
-        System.out.println("[ROUND SET] Round " + newRound.roundNumber + " initialized for Game " + gameModel.game_id + " with word: " + newRound.wordToGuess);
+        System.out.println("\n[ROUND SET] Round " + newRound.roundNumber + " initialized for Game " + gameModel.game_id + " with word: " + newRound.wordToGuess);
 
         // Update the game model in the map
         games.put(gameModel.game_id, gameModel);
@@ -623,19 +623,35 @@ public class PlayerServiceServant extends PlayerServicePOA {
             return;
         }
 
-        if (gameModel.roundsPlayed[round - 1].roundEnded) {
-            System.err.println("[ROUND END] Skipping duplicate call for round: " + round);
+        if (gameModel.roundsPlayed.length < round || gameModel.roundsPlayed[round - 1].roundEnded) {
+            System.err.println("[ROUND END] Skipping duplicate or invalid call for round: " + round);
             return;
         }
 
+        gameModel.roundsPlayed[round - 1].roundEnded = true; // set current round as ended
+
         checkForGameWinner(gameModel);
 
+        // game status checker to prevent a new round from starting
+        if (gameModel.status == GameStatus.COMPLETED) {
+            System.out.println("[GAME END] Game " + game_id + " has ended. ");
+
+            games.remove((int) game_id);
+            for (int player_id : gameModel.player_ids) {
+                playerToGameMap.remove(player_id);
+            }
+
+            return;
+        }
+
+        System.out.println("[ROUND END] Round " + round + " ended. Preparing for the next round.");
         setRoundDetails(gameModel); // Prepare next round
 
         GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
 
         for (int playerId : gameModel.player_ids) {
             GameCallback callback = playerCallbacks.get(playerId);
+
             if (callback != null) {
                 try {
                     callback.onRoundEnd(nextRound, gameModel);
@@ -694,44 +710,31 @@ public class PlayerServiceServant extends PlayerServicePOA {
         return guessResult;
     }
 
+    // Revised checkForGameWinner to utilize onRoundWin()
     public void checkForGameWinner(GameModel gameModel) {
-        // Count wins per player
-        Map<Integer, Integer> winCountMap = new HashMap<>();
+        for (PlayerModel playerInGame : gameModel.players) {
+            if (playerInGame.totalWinCount >= 3) {
+                System.out.println("[GAME WINNER] Player " + playerInGame.username + " has won the game!");
 
-        for (GameRound round : gameModel.roundsPlayed) {
-            int winnerId = round.roundWinner_id;
-            if (winnerId > 0) { // Skip if no winner
-                winCountMap.put(winnerId, winCountMap.getOrDefault(winnerId, 0) + 1);
+                gameModel.gameWinner_id = playerInGame.player_id;
+                gameModel.status = GameStatus.COMPLETED;
 
-                // If player reached 3 wi ns
-                if (winCountMap.get(winnerId) == 3) {
-                    gameModel.gameWinner_id = winnerId;
-                    gameModel.status = GameStatus.COMPLETED;
-                    System.out.println("Player " + winnerId + " wins the game!");
+                PlayerModel winnerDetails = registeredPlayersByID.get(playerInGame.player_id);
 
+                // TODO: Add win to database
 
-                    PlayerModel playerModel = new PlayerModel();
-                    playerModel.username = registeredPlayersByID.get(winnerId).username;
-                    playerModel.player_id = winnerId;
-                    playerModel.password = registeredPlayersByID.get(winnerId).password;
-                    playerModel.totalWinCount = 3;
-
-                    //TODO: add win to DB
-
-                    // notify all players
-                    for (int playerId : gameModel.player_ids) {
-                        GameCallback callback = playerCallbacks.get(playerId);
-                        if (callback != null) {
-                            try {
-                                callback.onGameEnd(gameModel, playerModel);
-                            } catch (Exception e) {
-                                System.err.println("Failed to notify player " + playerId + ": " + e.getMessage());
-                            }
+                for (int playerId : gameModel.player_ids) {
+                    GameCallback callback = playerCallbacks.get(playerId);
+                    if (callback != null) {
+                        try {
+                            callback.onGameEnd(gameModel, winnerDetails);
+                        } catch (Exception e) {
+                            System.err.println("Failed to notify player " + playerId + " of game end: " + e.getMessage());
                         }
                     }
-
-                    return;
                 }
+
+                return;
             }
         }
     }

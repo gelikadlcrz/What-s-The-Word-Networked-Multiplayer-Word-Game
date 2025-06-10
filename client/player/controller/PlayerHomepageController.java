@@ -127,7 +127,7 @@ public class PlayerHomepageController {
             }
         });
 
-        // Settings Button
+        // TODO Logout button here
         setupButtonAnimation(exitButton);
         exitButton.setOnMouseClicked(event -> {
             try {
