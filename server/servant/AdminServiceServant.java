@@ -6,11 +6,11 @@ import common.model.admin.AdminModel;
 import common.model.game.GameModel;
 import common.model.player.PlayerModel;
 import common.services.admin.AdminServicePOA;
+import database.DB;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import static database.DB.con;
 
@@ -32,6 +32,7 @@ public class AdminServiceServant extends AdminServicePOA {
                     AdminModel admin = new AdminModel();
                     admin.admin_id = rs.getInt("admin_id");
                     admin.username = rs.getString("username");
+                    // Password not returned for security
                     return admin;
                 } else {
                     throw new AuthenticationFailedException("Invalid admin credentials");
@@ -42,14 +43,51 @@ public class AdminServiceServant extends AdminServicePOA {
             throw new AuthenticationFailedException("Database error during login");
         }
     }
-    @Override
-    public boolean logoutAdmin(int admin_id) {
-        return false;
-    }
 
     @Override
+    public boolean logoutAdmin(int admin_id) {
+        //TODO
+        return true;
+    }
+
+    //TODO setting of default pfp
+    @Override
     public PlayerModel createPlayer(String username, String password) throws InvalidInputException {
-        return null;
+        // Check if username exists
+        try {
+            if (usernameExists(username)) {
+                throw new InvalidInputException("Username already exists");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        String sql = "INSERT INTO players (pfp, username, password, wins, loggedin) VALUES (NULL, ?, ?, 0, 0)";
+        try (PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            int affectedRows = stmt.executeUpdate();
+
+            if (affectedRows == 0) {
+                throw new SQLException("Creating player failed, no rows affected");
+            }
+
+            try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    PlayerModel player = new PlayerModel();
+                    player.player_id = generatedKeys.getInt(1);
+                    player.username = username;
+                    player.password = password;
+                    player.totalWinCount = 0;
+                    return player;
+                } else {
+                    throw new SQLException("Creating player failed, no ID obtained");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new InvalidInputException("Error creating player: " + e.getMessage());
+        }
     }
 
     @Override
@@ -79,26 +117,88 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public boolean setGameLobbyWaitingDuration(int durationInSeconds) throws InvalidInputException {
-        return false;
+        if (durationInSeconds <= 0) {
+            throw new InvalidInputException("Duration must be positive");
+        }
+
+        // Get current round duration from latest settings
+        int currentRoundDuration = getGameRoundDuration();
+        return insertGameSettings(currentRoundDuration, durationInSeconds);
     }
 
     @Override
     public int getGameLobbyWaitingDuration() {
-        return 0;
+        String sql = "SELECT waiting_duration FROM game_settings ORDER BY created_at DESC LIMIT 1";
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt("waiting_duration");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0; // Default if no settings found
     }
 
     @Override
     public boolean setGameRoundDuration(int durationInSeconds) throws InvalidInputException {
-        return false;
+        if (durationInSeconds <= 0) {
+            throw new InvalidInputException("Duration must be positive");
+        }
+
+        // Get current waiting duration from latest settings
+        int currentWaitingDuration = getGameLobbyWaitingDuration();
+        return insertGameSettings(durationInSeconds, currentWaitingDuration);
     }
 
     @Override
     public int getGameRoundDuration() {
-        return 0;
+        String sql = "SELECT game_round_duration FROM game_settings ORDER BY created_at DESC LIMIT 1";
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt("game_round_duration");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return 0; // Default if no settings found
     }
 
     @Override
     public GameModel[] getGameHistory() {
         return new GameModel[0];
+    }
+
+    // Helper Methods
+    private boolean usernameExists(String username) throws SQLException {
+        return usernameExists(username, -1);
+    }
+
+    private boolean usernameExists(String username, int excludePlayerId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM players WHERE username = ? AND player_id != ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            stmt.setInt(2, excludePlayerId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean insertGameSettings(int roundDuration, int waitingDuration) {
+        String sql = "INSERT INTO game_settings (game_round_duration, waiting_duration) VALUES (?, ?)";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, roundDuration);
+            stmt.setInt(2, waitingDuration);
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 }

@@ -25,7 +25,7 @@ public class AdminLogInController {
     public PasswordField passwordField;
     public Button loginButton;
     @FXML public ImageView backButton;
-    private final AdminServiceServant adminServiceServant = new AdminServiceServant();
+    private AdminServiceServant adminServiceServant = new AdminServiceServant();
 
     @FXML
     public void initialize() {

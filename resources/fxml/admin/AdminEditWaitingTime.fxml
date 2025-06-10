@@ -10,7 +10,7 @@
     <children>
         <VBox alignment="CENTER" prefHeight="180.0" prefWidth="244.0" style="-fx-border-radius: 10; -fx-background-color: #DD63D3; -fx-border-color: #3D0BB2; -fx-border-width: 2;">
             <children>
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Edit Waiting Time" />
+                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Edit Lobby Waiting Time" />
                 <TextField fx:id="waitingTimeTextField" promptText="current setting" />
                 <Button fx:id="doneButton" mnemonicParsing="false" onAction="#handleEditWaitingTime" text="Done" />
             </children>

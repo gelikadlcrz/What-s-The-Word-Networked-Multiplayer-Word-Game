@@ -11,7 +11,6 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
-
 public class AdminHomepageController {
     @FXML
     Button createPlayerButton;
@@ -46,11 +45,24 @@ public class AdminHomepageController {
         stage.show();
     }
     @FXML
-    public void handleEditGameDuration(ActionEvent event){
+    public void handleEditGameDuration(ActionEvent event) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminEditGameDuration.fxml"));
+        Parent root = loader.load();
+
+        Stage stage = new Stage();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Edit Game Duration");
+        stage.show();
 
     }
     @FXML
-    public void handleEditLobbyTime(ActionEvent event){
+    public void handleEditLobbyTime(ActionEvent event) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminEditWaitingTime.fxml"));
+        Parent root = loader.load();
 
+        Stage stage = new Stage();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Edit Lobby Waiting Time");
+        stage.show();
     }
 }
