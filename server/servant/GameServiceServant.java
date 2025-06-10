@@ -4,16 +4,68 @@ import common.exceptions.InvalidInputException;
 import common.model.game.GuessResult;
 import common.services.game.GameServicePOA;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.*;
 
 public class GameServiceServant extends GameServicePOA {
-
     private PlayerServiceServant playerService;
+    private List<String> allWords; // master word list loaded from file once
+    private Map<Integer, Set<String>> usedWordsPerGame; // game_id -> used words in that game
+    private Random random;
 
     public GameServiceServant(PlayerServiceServant playerService) {
         this.playerService = playerService;
+        this.allWords = new ArrayList<>();
+        this.usedWordsPerGame = new HashMap<>();
+        this.random = new Random();
+        loadWordsFromFile("server/txt/words.txt");
+    }
+    public GameServiceServant() {
+        this.playerService = playerService;
+        this.allWords = new ArrayList<>();
+        this.usedWordsPerGame = new HashMap<>();
+        this.random = new Random();
+        loadWordsFromFile("server/txt/words.txt");
+    }
+
+    private void loadWordsFromFile(String filename) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+            String word;
+            while ((word = reader.readLine()) != null) {
+                word = word.trim().toUpperCase();
+                if (!word.isEmpty()) {
+                    allWords.add(word);
+                }
+            }
+            System.out.println("[INIT] Loaded " + allWords.size() + " total words from file.");
+        } catch (IOException e) {
+            System.err.println("[ERROR] Failed to load words: " + e.getMessage());
+        }
+    }
+
+    // Select a unique word for this specific game_id
+    public String getNextUniqueWord(int gameId) {
+        // Get or create the set of used words for this game
+        Set<String> usedWords = usedWordsPerGame.computeIfAbsent(gameId, id -> new HashSet<>());
+
+        // Build a list of available words not yet used in this game
+        List<String> availableWords = new ArrayList<>();
+        for (String word : allWords) {
+            if (!usedWords.contains(word)) {
+                availableWords.add(word);
+            }
+        }
+
+        if (availableWords.isEmpty()) {
+            throw new IllegalStateException("No more unique words available for game " + gameId);
+        }
+
+        // Pick a random word and mark it as used
+        String selectedWord = availableWords.get(random.nextInt(availableWords.size()));
+        usedWords.add(selectedWord);
+        return selectedWord;
     }
 
     @Override
