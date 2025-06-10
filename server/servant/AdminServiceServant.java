@@ -7,13 +7,41 @@ import common.model.game.GameModel;
 import common.model.player.PlayerModel;
 import common.services.admin.AdminServicePOA;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import static database.DB.con;
+
 public class AdminServiceServant extends AdminServicePOA {
+
+    private Connection connection = con;
+
+    public AdminServiceServant() {
+    }
 
     @Override
     public AdminModel login(String username, String password) throws AuthenticationFailedException {
-        return null;
+        String sql = "SELECT admin_id, username FROM admin WHERE username = ? AND password = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    AdminModel admin = new AdminModel();
+                    admin.admin_id = rs.getInt("admin_id");
+                    admin.username = rs.getString("username");
+                    return admin;
+                } else {
+                    throw new AuthenticationFailedException("Invalid admin credentials");
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new AuthenticationFailedException("Database error during login");
+        }
     }
-
     @Override
     public boolean logoutAdmin(int admin_id) {
         return false;
