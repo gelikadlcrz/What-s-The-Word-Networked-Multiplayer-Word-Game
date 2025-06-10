@@ -104,9 +104,6 @@ public class AdminLogInController {
             // Set stage properties
             homepageStage.setScene(scene);
             homepageStage.setTitle("What's The Word? - Admin Homepage");
-            homepageStage.setResizable(true);
-            homepageStage.setMinWidth(1000);
-            homepageStage.setMinHeight(700);
             homepageStage.show();
 
         } catch (IOException e) {

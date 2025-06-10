@@ -1,11 +1,14 @@
 package admin.controller;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.AnchorPane;
+import javafx.stage.Stage;
 
 import java.io.IOException;
 
@@ -30,6 +33,24 @@ public class AdminHomepageController {
                 e.printStackTrace();
             }
         });
+    }
+
+    @FXML
+    public void handleCreatePlayer(ActionEvent event) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminCreatePlayer.fxml"));
+        Parent root = loader.load();
+
+        Stage stage = new Stage();
+        stage.setScene(new Scene(root));
+        stage.setTitle("Admin Create Player");
+        stage.show();
+    }
+    @FXML
+    public void handleEditGameDuration(ActionEvent event){
+
+    }
+    @FXML
+    public void handleEditLobbyTime(ActionEvent event){
 
     }
 }
