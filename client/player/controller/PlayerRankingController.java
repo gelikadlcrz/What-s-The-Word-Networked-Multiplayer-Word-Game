@@ -1,6 +1,8 @@
 package player.controller;
 
 import common.model.player.PlayerModel;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -11,6 +13,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
+import javafx.util.Duration;
 import servant.PlayerServiceServant;
 
 import java.io.IOException;
@@ -23,29 +26,34 @@ public class PlayerRankingController {
     @FXML private javafx.scene.control.TableColumn<PlayerRankingWrapper, String> usernameColumn;
     @FXML private TableColumn<PlayerRankingWrapper, Integer> winsColumn;
 
-    private PlayerModel[] playerRankings;
     PlayerServiceServant servant;
 
+    private Timeline refreshTimeline;
+
+    public PlayerRankingController() {
+        this.servant = new PlayerServiceServant();
+    }
+
     public void initialize() {
-        playerRankings = servant.getLeaderboard(5);
-
-        ObservableList<PlayerRankingWrapper> rankingWrapperList = FXCollections.observableArrayList();
-
-        if (playerRankings != null) {
-            for (PlayerModel playerRanking : playerRankings) {
-                rankingWrapperList.add(new PlayerRankingWrapper(playerRanking));
-            }
-        }
-
         rankColumn.setCellValueFactory(new PropertyValueFactory<>("rank"));
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
         winsColumn.setCellValueFactory(new PropertyValueFactory<>("wins"));
 
-        // Set the data to the TableView
-        rankingsTable.setItems(rankingWrapperList);
+        refreshTable();
+
+        refreshTimeline = new Timeline(new KeyFrame(Duration.seconds(30), event -> {
+            refreshTable();
+        }));
+        refreshTimeline.setCycleCount(Timeline.INDEFINITE);
+        refreshTimeline.play();
 
         if (backButton != null) {
             backButton.setOnMouseClicked(event -> {
+                if (refreshTimeline != null) {
+                    refreshTimeline.stop();
+                    // System.out.println("Player Ranking refresh timeline stopped."); uncomment for debugging
+                }
+
                 try {
                     AnchorPane parentPane = (AnchorPane) backButton.getScene().lookup("#mainPane");
 
@@ -68,5 +76,19 @@ public class PlayerRankingController {
                 }
             });
         }
+    }
+
+    private void refreshTable() {
+        PlayerModel[] playerRankings = servant.getLeaderboard(5);
+
+        ObservableList<PlayerRankingWrapper> rankingWrapperList = FXCollections.observableArrayList();
+
+        if (playerRankings != null) {
+            for (PlayerModel playerRanking : playerRankings) {
+                rankingWrapperList.add(new PlayerRankingWrapper(playerRanking));
+            }
+        }
+
+        rankingsTable.setItems(rankingWrapperList);
     }
 }
