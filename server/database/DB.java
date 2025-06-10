@@ -1,14 +1,17 @@
 package database;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import common.model.player.PlayerModel;
 
-import static java.sql.DriverManager.getConnection;
+import java.io.*;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
 
 public class DB {
 
     private static final Connection con;
+    private static final Properties dbProperties = new Properties();
 
     static {
         try {
@@ -19,9 +22,129 @@ public class DB {
     }
 
     private static Connection establishConnection() throws SQLException {
-        return DriverManager.getConnection("jdbc");
+        try (InputStream input = DB.class.getClassLoader().getResourceAsStream("db.properties")) {
+            dbProperties.load(input);
+            String dbHost = dbProperties.getProperty("db.host");
+            String dbPort = dbProperties.getProperty("db.port");
+            String dbUser = dbProperties.getProperty("db.user");
+            String dbPassword = dbProperties.getProperty("db.password");
+            String dbName = dbProperties.getProperty("db.schema");
+
+            String jdbcUrl = String.format(
+                    "jdbc:mysql://%s:%s/%s?useSSL=true&requireSSL=true&allowPublicKeyRetrieval=true",
+                    dbHost, dbPort, dbName
+            );
+            System.out.println("Attempting to connect to database using URL: " + jdbcUrl);
+            System.out.println("User: " + dbUser);
+
+            Connection connection = DriverManager.getConnection(jdbcUrl, dbUser, dbPassword);
+            System.out.println("Connection to MySQL established successfully!");
+            return connection;
+
+        } catch (SQLException sqle) {
+            System.err.println("Database connection error:");
+            System.err.println("SQL State: " + sqle.getSQLState());
+            System.err.println("Error Code: " + sqle.getErrorCode());
+            System.err.println("Message: " + sqle.getMessage());
+
+        } catch (Exception e) {
+            System.err.println("An unexpected error occurred: " + e.getMessage());
+            e.printStackTrace();
+
+        }
+        return null;
     }
 
-    // sql statements
+    // Method to close the database connection
+    private static void closeConnection(Connection connection) {
+        if (connection != null) {
+            try {
+                connection.close();
+                System.out.println("Database connection closed.");
+            } catch (SQLException sqle) {
+                System.err.println("Error closing database connection: " + sqle.getMessage());
+            }
+        }
+    }
 
+    public boolean authenticatePlayer(String username, String password) {
+        String sql = "{call AuthenticatePlayer(?, ?, ?)}";
+
+        try (CallableStatement stmt = con.prepareCall(sql)) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+
+            stmt.registerOutParameter(3, Types.BOOLEAN);
+            stmt.execute();
+
+            return stmt.getBoolean(3);
+
+        } catch (SQLException sqle) {
+            System.err.println("SQL State: " + sqle.getSQLState());
+            System.err.println(sqle.getMessage());
+            return false;
+
+        }
+    }
+
+    public boolean incrementPlayerWins(String username) {
+        String sql = "{call IncrementPlayerWins(?)}";
+
+        try (CallableStatement stmt = con.prepareCall(sql)) {
+            stmt.setString(1, username);
+
+            stmt.execute();
+            return true;
+        } catch (SQLException sqle) {
+            System.err.println("SQL State: " + sqle.getSQLState());
+            System.err.println(sqle.getMessage());
+            return false;
+        }
+    }
+
+    public PlayerModel[] viewRanking(int topN) {
+        String sql = "{call ViewRanking(?)}";
+        List<PlayerModel> rankingsList = new ArrayList<>();
+
+        try (CallableStatement stmt = con.prepareCall(sql)) {
+            stmt.setInt(1, topN);
+
+            boolean hasResults = stmt.execute();
+
+            if (hasResults) {
+                try (ResultSet rs = stmt.getResultSet()) {
+                    while (rs.next()) {
+                        int playerRank = rs.getInt("player_rank");
+                        String username = rs.getString("username");
+                        String password = rs.getString("password");
+                        int wins = rs.getInt("wins");
+                        rankingsList.add(new PlayerModel(playerRank, username, password, wins));
+                    }
+                }
+            }
+
+            return rankingsList.toArray(new PlayerModel[0]);
+        } catch (SQLException sqle) {
+            System.err.println("SQL State: " + sqle.getSQLState());
+            System.err.println(sqle.getMessage());
+            return null;
+        }
+    }
+
+    public boolean markAsLoggedOut(String username) {
+        String sql = "{call MarkAsLoggedOut(?)}";
+        try (CallableStatement stmt = con.prepareCall(sql)) {
+            stmt.setString(1, username);
+
+            stmt.execute();
+            return true;
+        } catch (SQLException sqle) {
+            System.err.println("SQL State: " + sqle.getSQLState());
+            System.err.println(sqle.getMessage());
+            return false;
+        }
+    }
+
+    // Admin CRUD-related SQL statements
+    // TODO: getAllPlayers(), updatePfp(), updatePassword(), AddPlayer(), removePlayer()
 }

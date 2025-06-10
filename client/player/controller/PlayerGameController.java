@@ -1,25 +1,34 @@
 package player.controller;
 
 import application.WhatsTheWordApplication;
+import common.exceptions.InvalidInputException;
 import common.model.game.GameModel;
+import common.model.game.GameRound;
 import common.model.player.PlayerModel;
 import common.services.game.GameService;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.Border;
-import javafx.scene.layout.BorderStroke;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 
@@ -47,12 +56,49 @@ public class PlayerGameController {
     private PlayerModel currentPlayer;
     private GameModel currentGameDetails;
     private GameService gameService;
+    private int currentWordLength;
+
+    private List<LetterController> letterControllerList = new ArrayList<>();
+
+
+    //letter buttons
+    @FXML
+    private Button a_button, b_button, c_button, d_button, e_button,
+            f_button, g_button, h_button, i_button, j_button,
+            k_button, l_button, m_button, n_button, o_button,
+            p_button, q_button, r_button, s_button, t_button,
+            u_button, v_button, w_button, x_button, y_button,
+            z_button;
+    @FXML
+    private GridPane letterBoxGrid;
+
+    @FXML
+    private GridPane lifeGrid;
+
+    //timer
+    @FXML
+    private Text gameTimerText;
+    private Timeline gameTimer;
+    private int secondsRemaining = 30;
+
+    //Main Vbox
+    @FXML
+    private VBox leftVBox;
+    @FXML
+    private VBox rightVBox;
+    @FXML
+    private HBox primaryHbox;
+
+
+
+
 
     public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
         this.application = app;
         this.currentPlayer = player;
         this.currentGameDetails = gameDetails;
         this.gameService = gameService;
+        app.getGameCallbackImpl().setPlayerGameController(this);
     }
 
     public void initialize() {
@@ -65,6 +111,34 @@ public class PlayerGameController {
         }
     }
 
+    public void setCurrentWordLength(int currentWordLength) {
+        this.currentWordLength = currentWordLength;
+    }
+
+    public void setLetterBox(int wordLength) {
+        setCurrentWordLength(wordLength);
+
+        letterBoxGrid.getChildren().clear(); // Clear existing boxes
+        letterBoxGrid.getColumnConstraints().clear(); // Optional: reset constraints
+
+        try {
+            for (int i = 0; i < currentWordLength; i++) {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/LetterBox.fxml"));
+                AnchorPane letterPane = loader.load();
+
+                LetterController letterController = loader.getController();
+                letterController.setLetter(' ');
+
+                letterControllerList.add(letterController);
+                // Add to grid
+                letterBoxGrid.add(letterPane, i, 0);
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        startGameTimer();
+    }
     private void setDefaultCharacterGif() {
         setCharacterImage(DEFAULT_CHARACTER_GIF); // IDLE
     }
@@ -107,13 +181,13 @@ public class PlayerGameController {
     }
 
     public void playRightAnswerGIF() {
-        showTemporaryImage(RIGHT_ANSWER_GIF, 1);
+        showTemporaryImage(RIGHT_ANSWER_GIF, 2);
     }
     public void playWrongAnswerGIF() {
-        showTemporaryImage(WRONG_ANSWER_GIF, 1);
+        showTemporaryImage(WRONG_ANSWER_GIF, 2);
     }
     public void playEndGIF() {
-        showTemporaryImage(END_GIF, 1);
+        showTemporaryImage(END_GIF, 2);
 
     }
 
@@ -166,6 +240,259 @@ public class PlayerGameController {
     }
 
     public Button getExitButton() { return exitButton; }
+
+    private void decreaseLife() {
+        Platform.runLater(() -> {
+            int currentLives = lifeGrid.getChildren().size();
+
+            if (currentLives > 0) {
+                lifeGrid.getChildren().remove(currentLives - 1);
+            }
+
+            if (currentLives - 1 == 0) {
+                disableAllLetterButtons();
+            }
+        });
+    }
+
+
+    private void disableAllLetterButtons() {
+        // Disable all letter buttons
+        a_button.setDisable(true);
+        b_button.setDisable(true);
+        c_button.setDisable(true);
+        d_button.setDisable(true);
+        e_button.setDisable(true);
+        f_button.setDisable(true);
+        g_button.setDisable(true);
+        h_button.setDisable(true);
+        i_button.setDisable(true);
+        j_button.setDisable(true);
+        k_button.setDisable(true);
+        l_button.setDisable(true);
+        m_button.setDisable(true);
+        n_button.setDisable(true);
+        o_button.setDisable(true);
+        p_button.setDisable(true);
+        q_button.setDisable(true);
+        r_button.setDisable(true);
+        s_button.setDisable(true);
+        t_button.setDisable(true);
+        u_button.setDisable(true);
+        v_button.setDisable(true);
+        w_button.setDisable(true);
+        x_button.setDisable(true);
+        y_button.setDisable(true);
+        z_button.setDisable(true);
+    }
+
+    //timer method
+    private void startGameTimer() {
+        gameTimer = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
+            secondsRemaining--;
+            gameTimerText.setText(String.valueOf(secondsRemaining));
+
+            if (secondsRemaining <= 0) {
+                gameTimer.stop();
+                disableAllLetterButtons();
+                playEndGIF();
+                gameTimer.stop();
+                notifyRoundEndToServer();
+            }
+        }));
+        gameTimer.setCycleCount(Timeline.INDEFINITE);
+        gameTimer.play();
+    }
+
+    private boolean isWordFullyGuessed() {
+        for (LetterController controller : letterControllerList) {
+            if (Objects.equals(controller.getLetter(), " ")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+
+    //handles letter button clicks
+    @FXML
+    void onLetterButtonClick(ActionEvent event) {
+        Button clickedButton = (Button) event.getSource();
+        String text = clickedButton.getText();
+
+        if (text != null && text.length() == 1) {
+            onLetterGuess(text, clickedButton);
+        }
+    }
+
+    private void onLetterGuess(String letter,Button clickedButton){
+        try {
+            gameService.makeGuess(currentGameDetails.game_id, currentPlayer.player_id, letter);
+        } catch (InvalidInputException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+    //for confirming correct letters
+    public void confirmLetter(String letter, boolean isCorrect, String currentWordState) {
+        letter = letter.toUpperCase();
+        boolean matchFound = false;
+
+        // Reveal letter in the word display
+        for (int i = 0; i < currentWordState.length(); i++) {
+            if (Character.toUpperCase(currentWordState.charAt(i)) == letter.charAt(0)) {
+                matchFound = true;
+                letterControllerList.get(i).setLetter(letter.charAt(0)); // Show letter in UI
+            }
+        }
+
+        // Get the button
+        Button clickedButton = getLetterButton(letter.charAt(0));
+        if (clickedButton == null) {
+            System.err.println("No button found for letter: " + letter);
+            return;
+        }
+
+        clickedButton.setDisable(true);
+
+        if (matchFound || isCorrect) {
+            clickedButton.setStyle("-fx-background-color: #6aaa64; -fx-text-fill: white;"); // Green
+            playRightAnswerGIF();
+        } else {
+            clickedButton.setStyle("-fx-background-color: #d33f49; -fx-text-fill: white;"); // Red
+            decreaseLife();
+            playWrongAnswerGIF();
+        }
+
+        if (isWordFullyGuessed()) {
+            disableAllLetterButtons();
+            playEndGIF();
+            gameTimer.stop();
+            notifyWinToServer();
+        }
+    }
+
+    //returns the button clicked
+    private Button getLetterButton(char letter) {
+        switch (Character.toUpperCase(letter)) {
+            case 'A': return a_button;
+            case 'B': return b_button;
+            case 'C': return c_button;
+            case 'D': return d_button;
+            case 'E': return e_button;
+            case 'F': return f_button;
+            case 'G': return g_button;
+            case 'H': return h_button;
+            case 'I': return i_button;
+            case 'J': return j_button;
+            case 'K': return k_button;
+            case 'L': return l_button;
+            case 'M': return m_button;
+            case 'N': return n_button;
+            case 'O': return o_button;
+            case 'P': return p_button;
+            case 'Q': return q_button;
+            case 'R': return r_button;
+            case 'S': return s_button;
+            case 'T': return t_button;
+            case 'U': return u_button;
+            case 'V': return v_button;
+            case 'W': return w_button;
+            case 'X': return x_button;
+            case 'Y': return y_button;
+            case 'Z': return z_button;
+            default: return null;
+        }
+    }
+
+
+
+    //sets the round details
+    public void setRoundDetails(){
+
+    }
+
+    public void showLoadScreen(GameRound roundDetails, String roundWinner, GameModel gameModel) {
+        gameTimer.stop(); // ensures that timer stops
+        this.currentGameDetails = gameModel;
+        int nxtRound = gameModel.roundsPlayed.length - 1;
+        setRoundDetails(gameModel.roundsPlayed[nxtRound]);
+        // Use Platform.runLater to ensure this code runs on the JavaFX Application Thread
+        Platform.runLater(() -> {
+            try {
+                // Load the load screen FXML
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameRoundLoadScreen.fxml"));
+                Parent loadScreen = loader.load();
+                String roundCount = String.valueOf(roundDetails.roundNumber);
+                GameRoundLoadScreenController controller = loader.getController();
+                controller.setWordTV(roundDetails.wordToGuess);
+                controller.setRoundCountTV(roundCount); // Use the calculated roundCount
+                controller.setRoundWinner(roundWinner);
+                controller.startCountdown();
+                controller.setGameController(this);
+                // Clear the VBox and insert the load screen
+                rightVBox.getChildren().clear();
+                rightVBox.getChildren().add(loadScreen);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+    }
+
+    public void setRoundDetails(GameRound gameRound){
+        setCurrentWordLength(gameRound.wordToGuess.length());
+    }
+
+    //call after count down in round loading screen is finished
+    public void nextRound() {
+        Scene scene = primaryHbox.getScene();
+        if (scene == null) {
+            System.err.println("Scene is null. Cannot retrieve the Stage.");
+            return;
+        }
+
+        Stage currentStage = (Stage) scene.getWindow();
+        if (currentStage == null) {
+            System.err.println("Current stage is null.");
+            return; // Handle the error appropriately
+        }
+
+        refreshWholeUI(currentStage);
+    }
+
+
+    public void refreshWholeUI(Stage stage) {
+        try {
+            // Load the original root layout
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerGame.fxml"));
+            Parent root = loader.load();
+
+            // Get the controller of the newly loaded scene
+            PlayerGameController controller = loader.getController();
+
+            controller.setLetterBox(currentWordLength);
+            controller.initData(application, currentPlayer, currentGameDetails, gameService);
+            controller.initialize();
+
+            // Set the scene to the current stage
+            stage.setScene(new Scene(root));
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void notifyWinToServer(){
+        gameService.notifyRoundWin(currentGameDetails.game_id, currentPlayer.player_id);
+    }
+
+    private void notifyRoundEndToServer(){
+        gameService.notifyRoundEnd(currentGameDetails.game_id, currentGameDetails.currentRoundNumber);
+    }
+
+
 
     // TEST
     /*

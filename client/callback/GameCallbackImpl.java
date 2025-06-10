@@ -7,15 +7,21 @@ import common.model.game.GuessResult;
 import common.model.player.PlayerModel;
 import common.services.game.GameCallbackPOA;
 import javafx.application.Platform;
+import player.controller.PlayerGameController;
 
 import java.util.Arrays;
 
 public class GameCallbackImpl extends GameCallbackPOA {
 
     private WhatsTheWordApplication mainApplication;
+    private PlayerGameController gameController;
 
     public GameCallbackImpl(WhatsTheWordApplication app) {
         this.mainApplication = app;
+    }
+
+    public void setPlayerGameController(PlayerGameController gameController){
+        this.gameController = gameController;
     }
 
     @Override
@@ -50,8 +56,26 @@ public class GameCallbackImpl extends GameCallbackPOA {
     }
 
     @Override
-    public void onRoundEnd(GameRound roundDetails, PlayerModel roundWinnerDetails) {
+    public void onRoundEnd(GameRound roundDetails, GameModel roundWinnerDetails) {
+        // Get the current round (just ended)
+        int lastRoundNumber = (int) roundWinnerDetails.roundsPlayed.length - 2;
+        GameRound lastRound = roundWinnerDetails.roundsPlayed[lastRoundNumber];
 
+        long winnerId = lastRound.roundWinner_id;
+        String winnerUserName = "No winner";
+
+         //Find winner's username from the gameModel.players list
+        for (PlayerModel player : roundWinnerDetails.players) {
+            if (player.player_id == winnerId) {
+                winnerUserName = player.username;
+                break;
+            }
+        }
+
+//        if(winnerId != 0) winnerUserName = String.valueOf(winnerId);
+
+
+        gameController.showLoadScreen(lastRound, winnerUserName, roundWinnerDetails);
     }
 
     @Override
@@ -92,7 +116,10 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onGuessResult(GuessResult result, String currentWordState) {
+        String letter = result.guess;
+        boolean isCorrect = result.isCorrect;
 
+        gameController.confirmLetter(letter, isCorrect, currentWordState);
     }
 
     @Override

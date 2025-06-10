@@ -32,6 +32,7 @@ module common {
                 long startTime;
                 long endTime;
                 long roundWinner_id; // Maybe use a negative value if there is no winner
+                boolean roundEnded;
             };
 
             struct GameModel {
@@ -43,6 +44,7 @@ module common {
                 GameStatus status;
                 long currentRoundNumber;
                 sequence<GameRound> roundsPlayed;
+                sequence<model::player::PlayerModel> players;
             };
         };
 
@@ -86,7 +88,7 @@ module common {
 
                 // Round
                 void onRoundStart(in long roundNumber, in long gameDuration);
-                void onRoundEnd(in model::game::GameRound roundDetails, in common::model::player::PlayerModel roundWinnerDetails);
+                void onRoundEnd(in model::game::GameRound roundDetails, in common::model::game::GameModel roundWinnerDetails);
 
                 // Player actions
                 void onPlayerJoined(in common::model::player::PlayerModel player);
@@ -109,6 +111,10 @@ module common {
                 common::model::game::GuessResult makeGuess(in long game_id, in long player_id, in string letterGuess) raises (common::exceptions::InvalidInputException);
 
                 boolean leaveGame(in long game_id, in long player_id);
+
+                void notifyRoundEnd(in long game_id, in long round);
+                void notifyRoundWin(in long game_id, in long player_id);
+                void notifyRoundStart(in long game_id, in long player_id);
             };
 
         };
