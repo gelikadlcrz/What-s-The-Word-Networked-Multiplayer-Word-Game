@@ -1,6 +1,7 @@
 package player.controller;
 
 import application.WhatsTheWordApplication;
+import common.exceptions.InvalidInputException;
 import common.model.game.GameModel;
 import common.model.game.GameRound;
 import common.model.player.PlayerModel;
@@ -55,7 +56,8 @@ public class PlayerGameController {
     private PlayerModel currentPlayer;
     private GameModel currentGameDetails;
     private GameService gameService;
-    private String currentWord;
+    private int currentWordLength;
+
     private List<LetterController> letterControllerList = new ArrayList<>();
 
 
@@ -109,18 +111,18 @@ public class PlayerGameController {
         }
     }
 
-    public void setCurrentWord(String currentWord) {
-        this.currentWord = currentWord;
+    public void setCurrentWordLength(int currentWordLength) {
+        this.currentWordLength = currentWordLength;
     }
 
-    public void setLetterBox(String word) {
-        this.currentWord = word;
+    public void setLetterBox(int wordLength) {
+        setCurrentWordLength(wordLength);
 
         letterBoxGrid.getChildren().clear(); // Clear existing boxes
         letterBoxGrid.getColumnConstraints().clear(); // Optional: reset constraints
 
         try {
-            for (int i = 0; i < word.length(); i++) {
+            for (int i = 0; i < currentWordLength; i++) {
                 FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/LetterBox.fxml"));
                 AnchorPane letterPane = loader.load();
 
@@ -316,29 +318,46 @@ public class PlayerGameController {
         String text = clickedButton.getText();
 
         if (text != null && text.length() == 1) {
-            confirmLetter(text.charAt(0), clickedButton);
+            onLetterGuess(text, clickedButton);
+        }
+    }
+
+    private void onLetterGuess(String letter,Button clickedButton){
+        try {
+            gameService.makeGuess(currentGameDetails.game_id, currentPlayer.player_id, letter);
+        } catch (InvalidInputException e) {
+            throw new RuntimeException(e);
         }
     }
 
 
     //for confirming correct letters
-    public void confirmLetter(char letter, Button clickedButton) {
-        letter = Character.toUpperCase(letter);
+    public void confirmLetter(String letter, boolean isCorrect, String currentWordState) {
+        letter = letter.toUpperCase();
         boolean matchFound = false;
 
-        for (int i = 0; i < currentWord.length(); i++) {
-            if (Character.toUpperCase(currentWord.charAt(i)) == letter) {
+        // Reveal letter in the word display
+        for (int i = 0; i < currentWordState.length(); i++) {
+            if (Character.toUpperCase(currentWordState.charAt(i)) == letter.charAt(0)) {
                 matchFound = true;
-                letterControllerList.get(i).setLetter(letter);
+                letterControllerList.get(i).setLetter(letter.charAt(0)); // Show letter in UI
             }
         }
 
+        // Get the button
+        Button clickedButton = getLetterButton(letter.charAt(0));
+        if (clickedButton == null) {
+            System.err.println("No button found for letter: " + letter);
+            return;
+        }
+
         clickedButton.setDisable(true);
-        if (matchFound) {
-            clickedButton.setStyle("-fx-background-color: #6aaa64; -fx-text-fill: white;"); // green
+
+        if (matchFound || isCorrect) {
+            clickedButton.setStyle("-fx-background-color: #6aaa64; -fx-text-fill: white;"); // Green
             playRightAnswerGIF();
         } else {
-            clickedButton.setStyle("-fx-background-color: #d33f49; -fx-text-fill: white;"); // red
+            clickedButton.setStyle("-fx-background-color: #d33f49; -fx-text-fill: white;"); // Red
             decreaseLife();
             playWrongAnswerGIF();
         }
@@ -349,8 +368,42 @@ public class PlayerGameController {
             gameTimer.stop();
             notifyWinToServer();
         }
-
     }
+
+    //returns the button clicked
+    private Button getLetterButton(char letter) {
+        switch (Character.toUpperCase(letter)) {
+            case 'A': return a_button;
+            case 'B': return b_button;
+            case 'C': return c_button;
+            case 'D': return d_button;
+            case 'E': return e_button;
+            case 'F': return f_button;
+            case 'G': return g_button;
+            case 'H': return h_button;
+            case 'I': return i_button;
+            case 'J': return j_button;
+            case 'K': return k_button;
+            case 'L': return l_button;
+            case 'M': return m_button;
+            case 'N': return n_button;
+            case 'O': return o_button;
+            case 'P': return p_button;
+            case 'Q': return q_button;
+            case 'R': return r_button;
+            case 'S': return s_button;
+            case 'T': return t_button;
+            case 'U': return u_button;
+            case 'V': return v_button;
+            case 'W': return w_button;
+            case 'X': return x_button;
+            case 'Y': return y_button;
+            case 'Z': return z_button;
+            default: return null;
+        }
+    }
+
+
 
     //sets the round details
     public void setRoundDetails(){
@@ -385,7 +438,7 @@ public class PlayerGameController {
     }
 
     public void setRoundDetails(GameRound gameRound){
-        setCurrentWord(gameRound.wordToGuess);
+        setCurrentWordLength(gameRound.wordToGuess.length());
     }
 
     //call after count down in round loading screen is finished
@@ -415,7 +468,7 @@ public class PlayerGameController {
             // Get the controller of the newly loaded scene
             PlayerGameController controller = loader.getController();
 
-            controller.setLetterBox(currentWord);
+            controller.setLetterBox(currentWordLength);
             controller.initData(application, currentPlayer, currentGameDetails, gameService);
             controller.initialize();
 
@@ -435,8 +488,6 @@ public class PlayerGameController {
     private void notifyRoundEndToServer(){
         gameService.notifyRoundEnd(currentGameDetails.game_id, currentGameDetails.currentRoundNumber);
     }
-
-
 
 
 

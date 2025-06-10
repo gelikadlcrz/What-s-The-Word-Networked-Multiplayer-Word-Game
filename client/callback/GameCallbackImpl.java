@@ -116,7 +116,10 @@ public class GameCallbackImpl extends GameCallbackPOA {
 
     @Override
     public void onGuessResult(GuessResult result, String currentWordState) {
+        String letter = result.guess;
+        boolean isCorrect = result.isCorrect;
 
+        gameController.confirmLetter(letter, isCorrect, currentWordState);
     }
 
     @Override

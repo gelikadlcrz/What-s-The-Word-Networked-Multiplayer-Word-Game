@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
+
+<AnchorPane fx:id="root" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="player.controller.PlayerHomepageController">
+   <children>
+      <AnchorPane fx:id="mainPane" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" stylesheets="@../../styles/Player.css">
+         <children>
+            <HBox fx:id="homeHbox" prefHeight="600.0" prefWidth="900.0">
+               <children>
+                  <VBox alignment="CENTER" prefHeight="600.0" prefWidth="460.0">
+                     <children>
+                        <ImageView fitHeight="343.0" fitWidth="367.0" pickOnBounds="true" preserveRatio="true">
+                           <image>
+                              <Image url="@../../assets/splashLogoImage.png" />
+                           </image>
+                        </ImageView>
+                     </children>
+                  </VBox>
+                  <HBox alignment="CENTER_LEFT">
+                     <children>
+                        <VBox alignment="CENTER" maxHeight="-Infinity" maxWidth="-Infinity" prefHeight="404.0" prefWidth="400.0" style="-fx-background-color: #ffffff; -fx-background-radius: 10;">
+                           <children>
+                              <HBox fx:id="buttonHbox" alignment="CENTER" prefHeight="178.0" prefWidth="400.0">
+                                 <children>
+                                    <ImageView fx:id="joinGameButton" fitHeight="180.0" fitWidth="180.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../assets/joinGameBtnImage.png" />
+                                       </image>
+                                       <HBox.margin>
+                                          <Insets right="2.0" />
+                                       </HBox.margin>
+                                    </ImageView>
+                                    <ImageView fx:id="topUsersButton" fitHeight="180.0" fitWidth="180.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../assets/rankingBtnImage.png" />
+                                       </image>
+                                       <HBox.margin>
+                                          <Insets left="2.0" />
+                                       </HBox.margin>
+                                    </ImageView>
+                                 </children>
+                              </HBox>
+                              <HBox alignment="CENTER" layoutX="10.0" layoutY="225.0" prefHeight="80.0" prefWidth="400.0">
+                                 <children>
+                                    <ImageView fx:id="profileButton" fitHeight="78.0" fitWidth="259.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../assets/profileBtnImage.png" />
+                                       </image>
+                                       <HBox.margin>
+                                          <Insets right="2.0" />
+                                       </HBox.margin>
+                                    </ImageView>
+                                    <ImageView fx:id="exitButton" fitHeight="78.0" fitWidth="103.0" pickOnBounds="true" preserveRatio="true">
+                                       <image>
+                                          <Image url="@../../assets/exitBtnImage.png" />
+                                       </image>
+                                       <HBox.margin>
+                                          <Insets left="2.0" />
+                                       </HBox.margin>
+                                    </ImageView>
+                                 </children>
+                              </HBox>
+                              <HBox alignment="CENTER_LEFT" minHeight="-Infinity" prefHeight="110.0" prefWidth="400.0">
+                                 <VBox.margin>
+                                    <Insets />
+                                 </VBox.margin>
+                                 <children>
+                                    <StackPane>
+                                       <children>
+                                          <Circle fill="#c5c5c5" radius="45.0" stroke="#3d1bb1" strokeType="INSIDE" strokeWidth="4.0" />
+                                          <ImageView fx:id="profileImageView" fitHeight="90.0" fitWidth="90.0" pickOnBounds="true" preserveRatio="true">
+                                             <StackPane.margin>
+                                                <Insets />
+                                             </StackPane.margin>
+                                          </ImageView>
+                                       </children>
+                                       <HBox.margin>
+                                          <Insets left="20.0" top="15.0" />
+                                       </HBox.margin>
+                                    </StackPane>
+                                    <VBox alignment="CENTER_LEFT" prefHeight="110.0" prefWidth="285.0">
+                                       <children>
+                                          <Pane>
+                                             <children>
+                                                <Label fx:id="helloLabel" prefHeight="15.0" prefWidth="180.0" text="hello!" wrapText="true">
+                                                   <font>
+                                                      <Font name="STCaiyun" size="16.0" />
+                                                   </font>
+                                                </Label>
+                                                <Label fx:id="usernameHomeLabel" layoutY="19.428569793701172" prefHeight="0.0" prefWidth="245.0" text="username" wrapText="true">
+                                                   <font>
+                                                      <Font name="Rockwell" size="20.0" />
+                                                   </font>
+                                                   <padding>
+                                                      <Insets top="4.0" />
+                                                   </padding>
+                                                </Label>
+                                             </children>
+                                          </Pane>
+                                       </children>
+                                       <HBox.margin>
+                                          <Insets left="20.0" />
+                                       </HBox.margin>
+                                    </VBox>
+                                 </children>
+                              </HBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </children>
+            </HBox>
+         </children>
+      </AnchorPane>
+   </children>
+</AnchorPane>

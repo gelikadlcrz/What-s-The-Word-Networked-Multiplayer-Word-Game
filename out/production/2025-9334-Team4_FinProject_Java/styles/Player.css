@@ -1,0 +1,44 @@
+.root{
+  -fx-background-image: url("/assets/background-img.png");
+  -fx-background-size: cover;
+}
+
+@font-face {
+    font-family: Poppins Black;
+    src: url('/assets/fonts/Poppins-Black.ttf');
+}
+@font-face {
+    font-family: Poppins Bold;
+    src: url('/assets/fonts/Poppins-Bold.ttf');
+}
+}@font-face {
+     font-family: Poppins Medium;
+     src: url('/assets/fonts/Poppins-Medium.ttf');
+}
+}@font-face {
+      font-family: Poppins Light;
+      src: url('/assets/fonts/Poppins-Light.ttf');
+}
+}@font-face {
+      font-family: Poppins Regular;
+      src: url("/assets/fonts/Poppins-Regular.ttf");
+}
+@font-face {
+      font-family: Borel Regular;
+      src: url('/assets/fonts/Borel-Regular.ttf');
+}
+
+#usernameHomeLabel{
+    -fx-font-size: 20px;
+    -fx-font-family: "Poppins Bold";
+    -fx-text-fill: #3D0BB2;
+}
+#helloLabel{
+    -fx-font-size: 16px;
+    -fx-font-family: "Borel Regular";
+    -fx-text-fill: #3D0BB2;
+}
+
+.custom-alert-dialog-pane .content.label {
+    -fx-text-fill: #FFFFFF;
+}

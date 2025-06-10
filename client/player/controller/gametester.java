@@ -15,7 +15,7 @@ public class gametester extends Application {
             Scene scene = new Scene(loader.load());
             PlayerGameController controller = loader.getController();
             // controller.initData(app, player, gameDetails, gameService);
-            controller.setLetterBox("Hello");// sample word
+            controller.setLetterBox("Hello".length());// sample word
             primaryStage.setTitle("What's The Word - Player Game");
             primaryStage.setScene(scene);
             primaryStage.show();

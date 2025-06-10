@@ -6,6 +6,7 @@ import common.exceptions.IsLoggedInException;
 import common.model.game.GameModel;
 import common.model.game.GameRound;
 import common.model.game.GameStatus;
+import common.model.game.GuessResult;
 import common.model.player.PlayerModel;
 import common.services.game.GameCallback;
 import common.services.player.PlayerServicePOA;
@@ -547,6 +548,8 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
 
+
+
     private GameModel setRoundDetails(GameModel gameModel) {
         // Ensure roundsPlayed is initialized
         if (gameModel.roundsPlayed == null) {
@@ -642,6 +645,48 @@ public class PlayerServiceServant extends PlayerServicePOA {
         GameRound endedRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
         System.out.println("[ROUND END] Round " + endedRound.roundNumber + " ended. Winner: " + endedRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
     }
+
+
+    public void onLetterGuess(int game_id, int player_id, String letterGuess) {
+        GameModel gameModel = games.get(game_id);
+        int currentRound = gameModel.roundsPlayed.length;
+        String currentWord = gameModel.roundsPlayed[currentRound - 1].wordToGuess;
+
+        char letter = Character.toUpperCase(letterGuess.charAt(0));
+        boolean matchFound = false;
+
+        // Example: currentWord = "HELLO", initialize letterState as ['*', '*', '*', '*', '*']
+        char[] letterState = new char[currentWord.length()];
+        Arrays.fill(letterState, '*');
+
+        // Reveal correct letter(s)
+        for (int i = 0; i < currentWord.length(); i++) {
+            if (Character.toUpperCase(currentWord.charAt(i)) == letter) {
+                matchFound = true;
+                letterState[i] = currentWord.charAt(i); // Preserve original case if needed
+            }
+        }
+
+        boolean isCorrect = matchFound;
+        int timestamp = (int) 0; // Placeholder — consider using actual time if needed
+        GuessResult guessResult = new GuessResult(player_id, letterGuess, isCorrect, timestamp);
+
+        // Convert char[] back to string to send to player
+        String updatedLetterState = new String(letterState);
+
+        // Notify only the guessing player
+        GameCallback callback = playerCallbacks.get(player_id);
+        if (callback != null) {
+            try {
+                callback.onGuessResult(guessResult, updatedLetterState);
+            } catch (Exception e) {
+                System.err.println("[LETTER GUESS] Failed to notify player " + player_id + ": " + e.getMessage());
+            }
+        } else {
+            System.err.println("[LETTER GUESS] No callback for player ID " + player_id);
+        }
+    }
+
 
 
 
