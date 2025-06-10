@@ -242,16 +242,19 @@ public class PlayerGameController {
     public Button getExitButton() { return exitButton; }
 
     private void decreaseLife() {
-        int currentLives = lifeGrid.getChildren().size();
+        Platform.runLater(() -> {
+            int currentLives = lifeGrid.getChildren().size();
 
-        if (currentLives > 0) {
-            lifeGrid.getChildren().remove(currentLives - 1);
-        }
+            if (currentLives > 0) {
+                lifeGrid.getChildren().remove(currentLives - 1);
+            }
 
-        if (currentLives - 1 == 0) {
-            disableAllLetterButtons();
-        }
+            if (currentLives - 1 == 0) {
+                disableAllLetterButtons();
+            }
+        });
     }
+
 
     private void disableAllLetterButtons() {
         // Disable all letter buttons

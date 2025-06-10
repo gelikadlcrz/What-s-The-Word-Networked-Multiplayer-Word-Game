@@ -34,7 +34,7 @@ public class GameRoundLoadScreenController {
     }
 
     public void setRoundCountTV(String roundCount) {
-        this.roundCountTV.setText(roundCount + "/10");
+        this.roundCountTV.setText(roundCount);
     }
 
     public void setWordTV(String word) {

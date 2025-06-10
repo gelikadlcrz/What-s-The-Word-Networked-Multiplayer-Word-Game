@@ -528,7 +528,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
         List<PlayerModel> players = new ArrayList<>();
 
         for (long playerId : gameModel.player_ids) {
-            PlayerModel fullPlayer = registeredPlayersByID.get(playerId);
+            PlayerModel fullPlayer = registeredPlayersByID.get((int)playerId);
             if (fullPlayer != null) {
                 PlayerModel basicPlayer = new PlayerModel();
                 basicPlayer.player_id = fullPlayer.player_id;
@@ -580,6 +580,9 @@ public class PlayerServiceServant extends PlayerServicePOA {
         // Update the game model in the map
         games.put(gameModel.game_id, gameModel);
 
+        //set the duration of the round
+        gameModel.gameRoundDuration = (int) gameRoundDuration;
+
         return gameModel;
     }
 
@@ -625,6 +628,8 @@ public class PlayerServiceServant extends PlayerServicePOA {
             return;
         }
 
+        checkForGameWinner(gameModel);
+
         setRoundDetails(gameModel); // Prepare next round
 
         GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
@@ -647,7 +652,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
 
-    public void onLetterGuess(int game_id, int player_id, String letterGuess) {
+    public GuessResult onLetterGuess(int game_id, int player_id, String letterGuess) {
         GameModel gameModel = games.get(game_id);
         int currentRound = gameModel.roundsPlayed.length;
         String currentWord = gameModel.roundsPlayed[currentRound - 1].wordToGuess;
@@ -684,6 +689,50 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
         } else {
             System.err.println("[LETTER GUESS] No callback for player ID " + player_id);
+        }
+
+        return guessResult;
+    }
+
+    public void checkForGameWinner(GameModel gameModel) {
+        // Count wins per player
+        Map<Integer, Integer> winCountMap = new HashMap<>();
+
+        for (GameRound round : gameModel.roundsPlayed) {
+            int winnerId = round.roundWinner_id;
+            if (winnerId > 0) { // Skip if no winner
+                winCountMap.put(winnerId, winCountMap.getOrDefault(winnerId, 0) + 1);
+
+                // If player reached 3 wi ns
+                if (winCountMap.get(winnerId) == 3) {
+                    gameModel.gameWinner_id = winnerId;
+                    gameModel.status = GameStatus.COMPLETED;
+                    System.out.println("Player " + winnerId + " wins the game!");
+
+
+                    PlayerModel playerModel = new PlayerModel();
+                    playerModel.username = registeredPlayersByID.get(winnerId).username;
+                    playerModel.player_id = winnerId;
+                    playerModel.password = registeredPlayersByID.get(winnerId).password;
+                    playerModel.totalWinCount = 3;
+
+                    //TODO: add win to DB
+
+                    // notify all players
+                    for (int playerId : gameModel.player_ids) {
+                        GameCallback callback = playerCallbacks.get(playerId);
+                        if (callback != null) {
+                            try {
+                                callback.onGameEnd(gameModel, playerModel);
+                            } catch (Exception e) {
+                                System.err.println("Failed to notify player " + playerId + ": " + e.getMessage());
+                            }
+                        }
+                    }
+
+                    return;
+                }
+            }
         }
     }
 

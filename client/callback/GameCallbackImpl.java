@@ -64,15 +64,15 @@ public class GameCallbackImpl extends GameCallbackPOA {
         long winnerId = lastRound.roundWinner_id;
         String winnerUserName = "No winner";
 
-        // Find winner's username from the gameModel.players list
-//        for (PlayerModel player : roundWinnerDetails.players) {
-//            if (player.player_id == winnerId) {
-//                winnerUserName = player.username;
-//                break;
-//            }
-//        }
+         //Find winner's username from the gameModel.players list
+        for (PlayerModel player : roundWinnerDetails.players) {
+            if (player.player_id == winnerId) {
+                winnerUserName = player.username;
+                break;
+            }
+        }
 
-        if(winnerId != 0) winnerUserName = String.valueOf(winnerId);
+//        if(winnerId != 0) winnerUserName = String.valueOf(winnerId);
 
 
         gameController.showLoadScreen(lastRound, winnerUserName, roundWinnerDetails);

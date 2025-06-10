@@ -18,7 +18,7 @@ public class GameServiceServant extends GameServicePOA {
 
     @Override
     public GuessResult makeGuess(int game_id, int player_id, String letterGuess) throws InvalidInputException {
-        return null;
+        return playerService.onLetterGuess(game_id,player_id,letterGuess);
     }
 
     @Override
