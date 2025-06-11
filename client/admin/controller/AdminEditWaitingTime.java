@@ -1,11 +1,13 @@
 package admin.controller;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 import javafx.util.converter.IntegerStringConverter;
 import servant.AdminServiceServant;
@@ -13,8 +15,7 @@ import common.exceptions.InvalidInputException;
 
 import java.util.function.UnaryOperator;
 
-//TODO close window after editing, when button is clicked if there are no changes window should close to prevent
-// duplicate entries in db, also perhaps add a button to reset settings
+//TODO add a button to reset settings, add label for current value- prompt text won't show cause the text field is auto focused idk how to prevent it
 public class AdminEditWaitingTime {
     @FXML
     private TextField waitingTimeTextField;
@@ -22,19 +23,6 @@ public class AdminEditWaitingTime {
 
     @FXML
     public void initialize() {
-        // Set text formatter to only allow numbers
-        UnaryOperator<TextFormatter.Change> integerFilter = change -> {
-            String newText = change.getControlNewText();
-            if (newText.matches("\\d*")) {
-                return change;
-            }
-            return null;
-        };
-
-        waitingTimeTextField.setTextFormatter(
-                new TextFormatter<>(new IntegerStringConverter(), 0, integerFilter)
-        );
-
         // Load current waiting time
         loadCurrentWaitingTime();
     }
@@ -53,8 +41,24 @@ public class AdminEditWaitingTime {
                 showAlert(Alert.AlertType.ERROR, "Input Error", "Waiting time cannot be empty");
                 return;
             }
+            //Moved number validation here
+            int waitingTime;
+            try {
+                waitingTime= Integer.parseInt(input);
+                if (waitingTime <= 0) {
+                    showAlert(Alert.AlertType.ERROR, "Input Error", "Waiting time must be greater than 0");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                showAlert(Alert.AlertType.ERROR, "Input Error", "Invalid input. Please enter a whole number only");
+                return;
+            }
 
-            int waitingTime = Integer.parseInt(input);
+            int currentWaiting = adminServiceServant.getGameLobbyWaitingDuration();
+            if(currentWaiting == waitingTime){
+                showAlert(Alert.AlertType.ERROR, "Input Error", "Duration is already set to " + currentWaiting);
+                return;
+            }
 
             // Update waiting time through service
             boolean success = adminServiceServant.setGameLobbyWaitingDuration(waitingTime);
