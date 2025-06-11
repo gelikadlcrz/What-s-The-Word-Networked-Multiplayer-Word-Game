@@ -115,7 +115,36 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     @Override
     public boolean logout(int player_id) {
-        return false;
+        System.out.println("\n[LOGOUT] Player ID: " + player_id + " logging out...");
+
+        if (!loggedInPlayers.containsKey(player_id)) {
+            System.err.println("[LOGOUT FAILED] Player ID " + player_id + " was not found in the list of logged-in players.");
+            return true;
+        }
+
+        Integer gameId = playerToGameMap.get(player_id);
+        if (gameId != null) {
+            System.out.println("[LOGOUT] Player " + player_id + " is in game " + gameId + ". Forcing them to leave.");
+            try {
+                leaveGameInternal(gameId, player_id);
+            } catch (Exception e) {
+                System.err.println("[LOGOUT] Error while forcing player " + player_id + " to leave game " + gameId + ": " + e.getMessage());
+            }
+        }
+
+        PlayerModel loggedOutPlayer = activePlayerCache.get(player_id);
+
+        loggedInPlayers.remove(player_id);
+        activePlayerCache.remove(player_id);
+        playerCallbacks.remove(player_id);
+
+        if (loggedOutPlayer != null) {
+            System.out.println("[LOGOUT SUCCESS] Player " + loggedOutPlayer.username + " (ID: " + player_id + ") has been logged out.");
+        } else {
+            System.out.println("[LOGOUT SUCCESS] Player ID " + player_id + " has been logged out.");
+        }
+
+        return true;
     }
 
     @Override

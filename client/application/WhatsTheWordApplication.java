@@ -293,7 +293,6 @@ public class WhatsTheWordApplication extends Application {
         }
     }
 
-    // TODO Show when game lobby has at least 2 players and lobby timeout has finished
     public void showPlayerGameScreen(GameModel gameDetails) { // currentPlayerSession is used internally
         if (currentPlayerSession == null) {
             System.err.println("CurrentPlayerSession is null. Unable to show game screen.");

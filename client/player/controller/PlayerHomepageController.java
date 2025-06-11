@@ -137,20 +137,10 @@ public class PlayerHomepageController {
             }
         });
 
-        // TODO Logout button here
+        // Logout button
         setupButtonAnimation(exitButton);
         exitButton.setOnMouseClicked(event -> {
-            try {
-                // TODO Go to login page not admin homepage
-                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
-                Parent root = loader.load();
-                Stage stage = new Stage();
-                stage.setScene(new Scene(root));
-                stage.setTitle("Player Settings");
-                stage.show();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            handleLogout();
         });
     }
 
@@ -218,5 +208,55 @@ public class PlayerHomepageController {
             button.setEffect(null);
             exitTransition.play();
         });
+    }
+
+    private void handleLogout() {
+        if (currentPlayer == null || playerService == null) {
+            System.err.println("[LOGOUT] Cannot log out: currentPlayer or playerService is null.");
+            goBackToLoginScreen();
+            return;
+        }
+
+        try {
+            System.out.println("[LOGOUT] Client requesting logout for player ID: " + currentPlayer.player_id);
+
+            boolean logoutSuccess = playerService.logout(currentPlayer.player_id); // logout player service
+
+            if (logoutSuccess) {
+                System.out.println("[LOGOUT] Server confirmed logout. Returning to login screen.");
+            } else {
+                System.err.println("[LOGOUT] Server indicated an issue with logout, but proceeding anyway.");
+            }
+
+        } catch (org.omg.CORBA.COMM_FAILURE e) {
+            System.err.println("[LOGOUT] Communication failure with the server. Could not formally log out.");
+        } catch (Exception e) {
+            System.err.println("[LOGOUT] An unexpected error occurred during logout: " + e.getMessage());
+            e.printStackTrace();
+        } finally {
+            Platform.runLater(this::goBackToLoginScreen);
+        }
+    }
+
+    private void goBackToLoginScreen() {
+        try {
+            Stage stage = (Stage) root.getScene().getWindow();
+
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogin.fxml"));
+            Parent loginRoot = loader.load();
+
+            PlayerLogInController loginController = loader.getController();
+            loginController.setApplication(this.application);
+
+            Scene scene = new Scene(loginRoot);
+            scene.getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
+            stage.setScene(scene);
+            stage.setTitle("What's The Word - Login");
+            stage.show();
+
+        } catch (IOException e) {
+            System.err.println("Failed to load the login screen.");
+            e.printStackTrace();
+        }
     }
 }
