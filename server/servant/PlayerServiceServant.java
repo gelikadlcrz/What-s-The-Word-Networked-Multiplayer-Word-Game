@@ -461,8 +461,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 game.gameWinner_id = winner.player_id;
                 System.out.println("Player " + winner.username + " (ID: " + winner.player_id + ") wins by default.");
 
-                // TODO Update win count to player here (increment total win count field) database involved
-                // winner.totalWinCount++;
+                database.incrementPlayerWins(winner.player_id);
             }
         } else {
             System.out.println("Game " + game.game_id + " ends with no winner as all players left or number of players is not 1.");
