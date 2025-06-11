@@ -52,6 +52,10 @@ public class PlayerHomepageController {
 
     private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
 
+    public void setCurrentPlayer(PlayerModel currentPlayer) {
+        this.currentPlayer = currentPlayer;
+    }
+
     // TODO cleanup
     @FXML
     public void initialize() {
@@ -107,7 +111,13 @@ public class PlayerHomepageController {
         setupButtonAnimation(topUsersButton);
         topUsersButton.setOnMouseClicked(event -> {
             try {
-                Node rankingContent = FXMLLoader.load(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerRanking.fxml")));
+                FXMLLoader loader = new FXMLLoader();
+                loader.setLocation(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerRanking.fxml")));
+                Node rankingContent = loader.load();
+
+                PlayerRankingController prController = loader.getController();
+                prController.setCurrentPlayer(currentPlayer);
+
                 mainPane.getChildren().clear();
                 mainPane.getChildren().add(rankingContent);
             } catch (IOException e) {

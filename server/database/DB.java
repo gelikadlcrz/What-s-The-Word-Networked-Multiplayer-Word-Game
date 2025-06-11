@@ -87,11 +87,11 @@ public class DB {
         }
     }
 
-    public boolean incrementPlayerWins(String username) {
+    public boolean incrementPlayerWins(int player_id) {
         String sql = "{call IncrementPlayerWins(?)}";
 
         try (CallableStatement stmt = con.prepareCall(sql)) {
-            stmt.setString(1, username);
+            stmt.setInt(1, player_id);
 
             stmt.execute();
             return true;
@@ -114,11 +114,11 @@ public class DB {
             if (hasResults) {
                 try (ResultSet rs = stmt.getResultSet()) {
                     while (rs.next()) {
-                        int playerRank = rs.getInt("player_rank");
+                        int playerid = rs.getInt("player_id");
                         String username = rs.getString("username");
                         String password = rs.getString("password");
                         int wins = rs.getInt("wins");
-                        rankingsList.add(new PlayerModel(playerRank, username, password, wins));
+                        rankingsList.add(new PlayerModel(playerid, username, password, wins));
                     }
                 }
             }
@@ -131,10 +131,10 @@ public class DB {
         }
     }
 
-    public boolean markAsLoggedOut(String username) {
+    public boolean markAsLoggedOut(int player_id) {
         String sql = "{call MarkAsLoggedOut(?)}";
         try (CallableStatement stmt = con.prepareCall(sql)) {
-            stmt.setString(1, username);
+            stmt.setInt(1, player_id);
 
             stmt.execute();
             return true;
