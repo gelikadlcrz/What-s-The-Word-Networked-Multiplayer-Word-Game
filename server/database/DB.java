@@ -10,7 +10,7 @@ import java.util.Properties;
 
 public class DB {
 
-    private static final Connection con;
+    public static final Connection con;
     private static final Properties dbProperties = new Properties();
 
     static {

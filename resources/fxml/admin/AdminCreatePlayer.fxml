@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Text?>
+
+<AnchorPane prefHeight="178.0" prefWidth="237.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminCreatePlayerController">
+   <children>
+      <VBox alignment="CENTER" prefHeight="180.0" prefWidth="244.0" style="-fx-border-radius: 10; -fx-background-color: #DD63D3; -fx-border-color: #3D0BB2; -fx-border-width: 2;">
+         <children>
+            <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Create a Player" />
+            <TextField fx:id="usernameTextField" promptText="username" />
+            <TextField fx:id="passwordTextField" promptText="password" />
+            <Button mnemonicParsing="false" onAction="#handleCreatePlayer" text="Create Player" />
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>
