@@ -2,9 +2,11 @@ package admin.controller;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.stage.Stage;
 import javafx.util.converter.IntegerStringConverter;
 import servant.AdminServiceServant;
 import common.exceptions.InvalidInputException;
@@ -38,7 +40,7 @@ public class AdminEditGameDuration {
 
     private void loadCurrentDuration() {
         int currentDuration = adminServiceServant.getGameRoundDuration();
-        gameDurationTextField.setText(String.valueOf(currentDuration));
+        gameDurationTextField.setPromptText(String.valueOf(currentDuration));
     }
 
     @FXML
@@ -57,6 +59,8 @@ public class AdminEditGameDuration {
             boolean success = adminServiceServant.setGameRoundDuration(duration);
 
             if (success) {
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                stage.close();
                 showAlert(Alert.AlertType.INFORMATION, "Success",
                         "Game round duration updated to " + duration + " seconds");
             } else {

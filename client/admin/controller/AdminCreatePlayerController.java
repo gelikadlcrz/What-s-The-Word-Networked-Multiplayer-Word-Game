@@ -2,8 +2,10 @@ package admin.controller;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
+import javafx.stage.Stage;
 import servant.AdminServiceServant;
 import common.exceptions.InvalidInputException;
 import common.model.player.PlayerModel;
@@ -30,6 +32,9 @@ public class AdminCreatePlayerController {
         try {
             // Create player through service
             PlayerModel player = adminServiceServant.createPlayer(username, password);
+
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+            stage.close();
 
             // Show success message
             showAlert(Alert.AlertType.INFORMATION, "Success",

@@ -2,9 +2,11 @@ package admin.controller;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.stage.Stage;
 import javafx.util.converter.IntegerStringConverter;
 import servant.AdminServiceServant;
 import common.exceptions.InvalidInputException;
@@ -39,7 +41,7 @@ public class AdminEditWaitingTime {
 
     private void loadCurrentWaitingTime() {
         int currentWaitingTime = adminServiceServant.getGameLobbyWaitingDuration();
-        waitingTimeTextField.setText(String.valueOf(currentWaitingTime));
+        waitingTimeTextField.setPromptText(String.valueOf(currentWaitingTime));
     }
 
     @FXML
@@ -58,6 +60,8 @@ public class AdminEditWaitingTime {
             boolean success = adminServiceServant.setGameLobbyWaitingDuration(waitingTime);
 
             if (success) {
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                stage.close();
                 showAlert(Alert.AlertType.INFORMATION, "Success",
                         "Lobby waiting time updated to " + waitingTime + " seconds");
             } else {
