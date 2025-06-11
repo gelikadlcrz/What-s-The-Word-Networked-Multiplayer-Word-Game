@@ -67,24 +67,47 @@ public class DB {
         }
     }
 
-    public boolean authenticatePlayer(String username, String password) {
-        String sql = "{call AuthenticatePlayer(?, ?, ?)}";
+    public PlayerModel authenticatePlayer(String username, String password) {
+        String sql = "SELECT player_id, username, wins FROM players WHERE username = ? AND password = ?";
 
-        try (CallableStatement stmt = con.prepareCall(sql)) {
+        try (PreparedStatement stmt = con.prepareStatement(sql)) {
             stmt.setString(1, username);
             stmt.setString(2, password);
 
-            stmt.registerOutParameter(3, Types.BOOLEAN);
-            stmt.execute();
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    int playerId = rs.getInt("player_id");
+                    String dbUsername = rs.getString("username");
+                    int totalWins = rs.getInt("wins");
 
-            return stmt.getBoolean(3);
-
+                    System.out.println("DB Auth successful for user: " + dbUsername);
+                    return new PlayerModel(playerId, dbUsername, "", totalWins);
+                } else {
+                    System.out.println("DB Auth failed. User: " + username);
+                    return null;
+                }
+            }
         } catch (SQLException sqle) {
-            System.err.println("SQL State: " + sqle.getSQLState());
-            System.err.println(sqle.getMessage());
-            return false;
-
+            System.err.println("SQL Error: " + sqle.getMessage());
+            return null;
         }
+    }
+
+    public PlayerModel getPlayerById(int playerId) {
+        String sql = "SELECT player_id, username, wins FROM players WHERE player_id = ?";
+        try (PreparedStatement stmt = con.prepareStatement(sql)) {
+            stmt.setInt(1, playerId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    String username = rs.getString("username");
+                    int totalWins = rs.getInt("wins");
+                    return new PlayerModel(playerId, username, "", totalWins);
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("SQL Error fetching player by ID " + playerId + ": " + e.getMessage());
+        }
+        return null;
     }
 
     public boolean incrementPlayerWins(int player_id) {

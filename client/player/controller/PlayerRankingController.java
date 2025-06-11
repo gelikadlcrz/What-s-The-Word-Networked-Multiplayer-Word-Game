@@ -21,6 +21,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
+// TODO initialize player data/instance when going back to homepage
 public class PlayerRankingController {
 
     @FXML private ImageView backButton;
