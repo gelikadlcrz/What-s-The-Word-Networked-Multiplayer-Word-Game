@@ -168,6 +168,34 @@ public class DB {
         }
     }
 
+    public int getLatestGameLobbyWaitTime() {
+        String sql = "SELECT waiting_duration FROM game_settings ORDER BY created_at DESC LIMIT 1";
+        try (Statement stmt = con.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt("waiting_duration");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 10; // default
+    }
+
+    public int getLatestGameRoundDuration() {
+        String sql = "SELECT game_round_duration FROM game_settings ORDER BY created_at DESC LIMIT 1";
+        try (Statement stmt = con.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            if (rs.next()) {
+                return rs.getInt("game_round_duration");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return 30; // default
+    }
+
     // Admin CRUD-related SQL statements
     // TODO: getAllPlayers(), updatePfp(), updatePassword(), AddPlayer(), removePlayer()
 }

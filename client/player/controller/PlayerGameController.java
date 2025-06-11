@@ -79,19 +79,12 @@ public class PlayerGameController {
     @FXML
     private Text gameTimerText;
     private Timeline gameTimer;
-    private int secondsRemaining = 30;
+    private int secondsRemaining;
 
     //Main Vbox
-    @FXML
-    private VBox leftVBox;
-    @FXML
-    private VBox rightVBox;
-    @FXML
-    private HBox primaryHbox;
-
-
-
-
+    @FXML private VBox leftVBox;
+    @FXML private VBox rightVBox;
+    @FXML private HBox primaryHbox;
 
     public void initData(WhatsTheWordApplication app, PlayerModel player, GameModel gameDetails, GameService gameService) {
         this.application = app;
@@ -137,7 +130,14 @@ public class PlayerGameController {
             e.printStackTrace();
         }
 
-        startGameTimer();
+        if (currentGameDetails != null) {
+            this.secondsRemaining = currentGameDetails.gameRoundDuration;
+            System.out.println("[TIMER] Starting round timer with " + this.secondsRemaining + " seconds from server settings.");
+
+            startGameTimer();
+        } else {
+            System.err.println("[TIMER ERROR] Cannot start timer, currentGameDetails is null!");
+        }
     }
     private void setDefaultCharacterGif() {
         setCharacterImage(DEFAULT_CHARACTER_GIF); // IDLE
@@ -288,6 +288,12 @@ public class PlayerGameController {
 
     //timer method
     private void startGameTimer() {
+        if (gameTimer != null) {
+            gameTimer.stop();
+        }
+
+        gameTimerText.setText(String.valueOf(secondsRemaining));
+
         gameTimer = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
             secondsRemaining--;
             gameTimerText.setText(String.valueOf(secondsRemaining));
@@ -296,10 +302,10 @@ public class PlayerGameController {
                 gameTimer.stop();
                 disableAllLetterButtons();
                 playEndGIF();
-                gameTimer.stop();
                 notifyRoundEndToServer();
             }
         }));
+
         gameTimer.setCycleCount(Timeline.INDEFINITE);
         gameTimer.play();
     }
@@ -464,19 +470,19 @@ public class PlayerGameController {
 
     public void refreshWholeUI(Stage stage) {
         try {
-            // Load the original root layout
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerGame.fxml"));
             Parent root = loader.load();
 
-            // Get the controller of the newly loaded scene
-            PlayerGameController controller = loader.getController();
+            PlayerGameController newController = loader.getController();
 
-            controller.setLetterBox(currentWordLength);
-            controller.initData(application, currentPlayer, currentGameDetails, gameService);
-            controller.initialize();
+            newController.initData(application, currentPlayer, currentGameDetails, gameService);
 
-            // Set the scene to the current stage
+            int newWordLength = currentGameDetails.roundsPlayed[currentGameDetails.currentRoundNumber - 1].wordToGuess.length();
+
+            newController.setLetterBox(newWordLength);
+
             stage.setScene(new Scene(root));
+            stage.getScene().getStylesheets().add(getClass().getResource("/styles/Player.css").toExternalForm());
             stage.show();
 
         } catch (IOException e) {

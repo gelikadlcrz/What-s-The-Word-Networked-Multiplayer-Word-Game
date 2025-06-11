@@ -31,8 +31,6 @@ public class PlayerServiceServant extends PlayerServicePOA {
     private final Map<Integer, GameModel> games;
     private final Map<Integer, Integer> playerToGameMap;
     private final AtomicInteger game_idCounter;
-    private long gameLobbyWaitingTime; // 10s default
-    private long gameRoundDuration; // 30s default
 
     private static final int MAX_PLAYERS_PER_GAME = 5;
 
@@ -40,7 +38,6 @@ public class PlayerServiceServant extends PlayerServicePOA {
     private final Map<Integer, ScheduledFuture<?>> lobbyReadyCheckTasks;
 
     private final Set<String> endedRounds = Collections.synchronizedSet(new HashSet<>());
-
 
     public PlayerServiceServant() {
         loggedInPlayers = new ConcurrentHashMap<>();
@@ -51,8 +48,6 @@ public class PlayerServiceServant extends PlayerServicePOA {
         games = new ConcurrentHashMap<>();
         playerToGameMap = new ConcurrentHashMap<>();
         game_idCounter = new AtomicInteger(1);
-        gameLobbyWaitingTime = 10;
-        gameRoundDuration = 30;
 
         lobbyTimeoutScheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "GameTimerScheduler");
@@ -267,13 +262,18 @@ public class PlayerServiceServant extends PlayerServicePOA {
         int firstPlayerId = firstPlayerDetails.player_id;
         System.out.println("No active lobby found. Player " + firstPlayerDetails.username + " creating new lobby.");
 
+        int currentLobbyTime = database.getLatestGameLobbyWaitTime();
+        int currentRoundTime = database.getLatestGameRoundDuration();
+
         final int newGameId = game_idCounter.getAndIncrement();
         GameModel newGame = new GameModel();
         newGame.game_id = newGameId;
         newGame.player_ids = new int[]{firstPlayerId};
         newGame.status = GameStatus.WAITING;
-        newGame.waitingDuration = (int) this.gameLobbyWaitingTime;
-        newGame.gameRoundDuration = (int) this.gameRoundDuration;
+
+        newGame.waitingDuration = currentLobbyTime;
+        newGame.gameRoundDuration = currentRoundTime;
+
         newGame.currentRoundNumber = 0;
         newGame.roundsPlayed = new GameRound[0];
         newGame.gameWinner_id = -1;
@@ -354,7 +354,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 }
                 lobbyReadyCheckTasks.remove(gameId);
             }
-        }, this.gameLobbyWaitingTime, TimeUnit.SECONDS);
+        }, game.waitingDuration, TimeUnit.SECONDS);
 
         lobbyReadyCheckTasks.put(gameId, readyCheckTask);
     }
@@ -601,7 +601,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
         games.put(gameModel.game_id, gameModel);
 
         //set the duration of the round
-        gameModel.gameRoundDuration = (int) gameRoundDuration;
+        gameModel.gameRoundDuration = getGameDurationConfiguration();
 
         return gameModel;
     }
@@ -783,12 +783,17 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     @Override
     public int getLobbyWaitTimeConfiguration() {
-        System.out.println("[CONFIG] Client requested lobby waiting time. Sending: " + this.gameLobbyWaitingTime + "s");
-        return (int) this.gameLobbyWaitingTime;
+        int waitTime = database.getLatestGameLobbyWaitTime();
+        System.out.println("[CONFIG] Client requested lobby waiting time. Sending from DB: " + waitTime + "s");
+
+        return waitTime;
     }
 
     @Override
     public int getGameDurationConfiguration() {
-        return 0;
+        int roundTime = database.getLatestGameRoundDuration();
+        System.out.println("[CONFIG] Client requested round duration. Sending from DB: " + roundTime + "s");
+
+        return roundTime;
     }
 }

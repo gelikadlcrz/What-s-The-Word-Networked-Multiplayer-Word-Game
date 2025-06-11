@@ -16,6 +16,7 @@ import static database.DB.con;
 
 public class AdminServiceServant extends AdminServicePOA {
 
+    private DB database = new DB();
     private Connection connection = con;
 
     public AdminServiceServant() {
@@ -128,16 +129,7 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public int getGameLobbyWaitingDuration() {
-        String sql = "SELECT waiting_duration FROM game_settings ORDER BY created_at DESC LIMIT 1";
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                return rs.getInt("waiting_duration");
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return 0; // Default if no settings found
+        return database.getLatestGameLobbyWaitTime();
     }
 
     @Override
@@ -153,16 +145,7 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public int getGameRoundDuration() {
-        String sql = "SELECT game_round_duration FROM game_settings ORDER BY created_at DESC LIMIT 1";
-        try (Statement stmt = connection.createStatement();
-             ResultSet rs = stmt.executeQuery(sql)) {
-            if (rs.next()) {
-                return rs.getInt("game_round_duration");
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return 0; // Default if no settings found
+        return database.getLatestGameRoundDuration();
     }
 
     @Override
