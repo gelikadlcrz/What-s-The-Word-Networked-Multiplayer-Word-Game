@@ -634,7 +634,6 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         // If round already ended, skip
         if (!endedRounds.add(roundKey)) {
-            System.out.println("[ROUND END] Skipping duplicate call for round: " + roundKey);
             return;
         }
 

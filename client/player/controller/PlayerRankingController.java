@@ -1,8 +1,10 @@
 package player.controller;
 
+import application.WhatsTheWordApplication;
 import common.model.player.PlayerModel;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -30,16 +32,17 @@ public class PlayerRankingController {
     @FXML private javafx.scene.control.TableColumn<RankedPlayerDisplay, String> usernameColumn;
     @FXML private TableColumn<RankedPlayerDisplay, Integer> winsColumn;
 
-    PlayerServiceServant servant;
+    private WhatsTheWordApplication application;
+    private PlayerHomepageController parentController;
+
     private Timeline refreshTimeline;
-    private PlayerModel currentPlayer;
 
     public PlayerRankingController() {
-        this.servant = new PlayerServiceServant();
     }
 
-    public void setCurrentPlayer(PlayerModel currentPlayer) {
-        this.currentPlayer = currentPlayer;
+    public void initData(WhatsTheWordApplication app, PlayerHomepageController parent) {
+        this.application = app;
+        this.parentController = parent;
     }
 
     public void initialize() {
@@ -47,81 +50,63 @@ public class PlayerRankingController {
         usernameColumn.setCellValueFactory(new PropertyValueFactory<>("username"));
         winsColumn.setCellValueFactory(new PropertyValueFactory<>("wins"));
 
-        refreshTable();
-
-        refreshTimeline = new Timeline(new KeyFrame(Duration.seconds(30), event -> {
-            refreshTable();
-        }));
-        refreshTimeline.setCycleCount(Timeline.INDEFINITE);
-        refreshTimeline.play();
-
         if (backButton != null) {
             backButton.setOnMouseClicked(event -> {
                 if (refreshTimeline != null) {
                     refreshTimeline.stop();
-                    // System.out.println("Player Ranking refresh timeline stopped."); uncomment for debugging
                 }
 
-                try {
-                    AnchorPane parentPane = (AnchorPane) backButton.getScene().lookup("#mainPane");
-
-                    if (parentPane != null) {
-
-                        FXMLLoader loader = new FXMLLoader();
-                        loader.setLocation(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerHomepage.fxml")));
-                        Node homepageContent = loader.load();
-
-                        PlayerHomepageController phController = loader.getController();
-                        phController.setCurrentPlayer(currentPlayer);
-
-                        parentPane.getChildren().clear();
-                        parentPane.getChildren().add(homepageContent);
-
-                        AnchorPane.setTopAnchor(homepageContent, 0.0);
-                        AnchorPane.setRightAnchor(homepageContent, 0.0);
-                        AnchorPane.setBottomAnchor(homepageContent, 0.0);
-                        AnchorPane.setLeftAnchor(homepageContent, 0.0);
-                    } else {
-                        System.err.println("Could not find mainPane in the scene");
-                    }
-                } catch (IOException e) {
-                    e.printStackTrace();
+                if (parentController != null) {
+                    parentController.showMainContent();
                 }
             });
         }
+
+        // delay before first table refresh for setApplication
+        new Timeline(new KeyFrame(Duration.millis(50), event -> {
+            refreshTable();
+
+            refreshTimeline = new Timeline(new KeyFrame(Duration.seconds(30), e -> refreshTable()));
+            refreshTimeline.setCycleCount(Timeline.INDEFINITE);
+            refreshTimeline.play();
+        })).play();
     }
 
     private void refreshTable() {
-        PlayerModel[] rawPlayers = servant.getLeaderboard(5);
-
-        if (rawPlayers != null && rawPlayers.length > 0) {
-           List<RankedPlayerDisplay> rankedPlayers = processPlayerRankings(rawPlayers);
-           rankingsTable.setItems(FXCollections.observableArrayList(rankedPlayers));
-        } else {
-            rankingsTable.setItems(FXCollections.emptyObservableList());
-            System.out.println("No player data received from servant or list is empty.");
+        if (application == null || application.getPlayerService() == null) {
+            System.err.println("Cannot refresh leaderboard: Application or PlayerService is not available.");
+            return;
         }
+
+        new Thread(() -> {
+            PlayerModel[] rawPlayers = application.getPlayerService().getLeaderboard(5);
+            List<RankedPlayerDisplay> rankedPlayers = processPlayerRankings(rawPlayers);
+
+            Platform.runLater(() -> {
+                if (rankedPlayers != null && !rankedPlayers.isEmpty()) {
+                    rankingsTable.setItems(FXCollections.observableArrayList(rankedPlayers));
+                } else {
+                    rankingsTable.setItems(FXCollections.emptyObservableList());
+                    System.out.println("No player data received from server or list is empty.");
+                }
+            });
+        }).start();
     }
 
     private List<RankedPlayerDisplay> processPlayerRankings(PlayerModel[] players) {
+        if (players == null) {
+            return new ArrayList<>();
+        }
+
         List<PlayerModel> playerList = new ArrayList<>(Arrays.asList(players));
 
         playerList.sort((p1, p2) -> Integer.compare(p2.totalWinCount, p1.totalWinCount));
 
         List<RankedPlayerDisplay> rankedDisplayList = new ArrayList<>();
-        int currentRank = 1;
-        int lastWins = -1;
 
-        for (int i = 0; i < playerList.size(); i++) {
-            PlayerModel currentPlayerModel = playerList.get(i);
-
-            if (i == 0 || currentPlayerModel.totalWinCount < lastWins) {
-
-                currentRank = i + 1;
-                lastWins = currentPlayerModel.totalWinCount;
-            }
-
-            rankedDisplayList.add(new RankedPlayerDisplay(currentPlayerModel, currentRank));
+        int rankingLimit = Math.min(playerList.size(), 5);
+        for (int i = 0; i < rankingLimit; i++) {
+            rankedDisplayList.add(new RankedPlayerDisplay(playerList.get(i), i + 1));
         }
         return rankedDisplayList;
     }

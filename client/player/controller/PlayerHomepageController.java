@@ -27,7 +27,6 @@ import javafx.util.Duration;
 import java.io.IOException;
 import java.util.Objects;
 
-// TODO: Add logout button to go back to PlayerLogIn view
 public class PlayerHomepageController {
 
     @FXML private ImageView profileImageView;
@@ -52,11 +51,12 @@ public class PlayerHomepageController {
 
     private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
 
+    private Node mainContentCache;
+
     public void setCurrentPlayer(PlayerModel currentPlayer) {
         this.currentPlayer = currentPlayer;
     }
 
-    // TODO cleanup
     @FXML
     public void initialize() {
         try {
@@ -89,8 +89,6 @@ public class PlayerHomepageController {
         }
     }
 
-    // TODO When coming from a different view (not directly from login -> player homepage,
-    //  usernameHomeLabel doesn't get updated (ex. Homepage -> Leaderboard -> Back to Homepage)
     private void updateUI() {
         if (usernameHomeLabel != null) {
             usernameHomeLabel.setText(currentPlayer.username);
@@ -111,15 +109,14 @@ public class PlayerHomepageController {
         setupButtonAnimation(topUsersButton);
         topUsersButton.setOnMouseClicked(event -> {
             try {
-                FXMLLoader loader = new FXMLLoader();
-                loader.setLocation(Objects.requireNonNull(getClass().getResource("/fxml/player/PlayerRanking.fxml")));
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerRanking.fxml"));
                 Node rankingContent = loader.load();
 
                 PlayerRankingController prController = loader.getController();
-                prController.setCurrentPlayer(currentPlayer);
 
-                mainPane.getChildren().clear();
-                mainPane.getChildren().add(rankingContent);
+                prController.initData(this.application, this); // initialize data
+
+                setView(rankingContent);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -257,6 +254,23 @@ public class PlayerHomepageController {
         } catch (IOException e) {
             System.err.println("Failed to load the login screen.");
             e.printStackTrace();
+        }
+    }
+
+    // -- helper methods
+    private void setView(Node newContent) {
+        if (mainContentCache == null && !mainPane.getChildren().isEmpty()) {
+            mainContentCache = mainPane.getChildren().get(0);
+        }
+        mainPane.getChildren().setAll(newContent);
+    }
+
+    public void showMainContent() {
+        if (mainContentCache != null) {
+            mainPane.getChildren().setAll(mainContentCache);
+            updateUI();
+        } else {
+            System.err.println("Cannot show main content, cache is null.");
         }
     }
 }
