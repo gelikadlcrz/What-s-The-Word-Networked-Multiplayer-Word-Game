@@ -20,14 +20,14 @@ public class GameServiceServant extends GameServicePOA {
         this.allWords = new ArrayList<>();
         this.usedWordsPerGame = new HashMap<>();
         this.random = new Random();
-        loadWordsFromFile("server/txt/words.txt");
+        loadWordsFromFile("server/words.txt");
     }
     public GameServiceServant() {
         this.playerService = playerService;
         this.allWords = new ArrayList<>();
         this.usedWordsPerGame = new HashMap<>();
         this.random = new Random();
-        loadWordsFromFile("server/txt/words.txt");
+        loadWordsFromFile("server/words.txt");
     }
 
     private void loadWordsFromFile(String filename) {

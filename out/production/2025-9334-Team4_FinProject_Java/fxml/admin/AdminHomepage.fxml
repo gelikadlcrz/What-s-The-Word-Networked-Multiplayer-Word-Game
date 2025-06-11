@@ -10,7 +10,7 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane fx:id="mainPane" prefHeight="327.0" prefWidth="528.0" style="-fx-background-color: #3E0BB2;" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminHomepageController">
+<AnchorPane fx:id="mainPane" prefHeight="327.0" prefWidth="528.0" style="-fx-background-color: #3E0BB2;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminHomepageController">
     <children>
         <Pane layoutX="27.0" layoutY="62.0" style="-fx-background-color: #ffffff; -fx-border-color: #6574F7; -fx-background-radius: 10; -fx-border-radius: 10;">
             <children>
@@ -18,7 +18,7 @@
                     <children>
                         <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="51.0" prefWidth="342.0">
                             <children>
-                                <Button fx:id="createPlayerButton" mnemonicParsing="false" style="-fx-background-color: #6574F7;" text="Create player" textFill="WHITE">
+                                <Button fx:id="createPlayerButton" mnemonicParsing="false" onAction="#handleCreatePlayer" style="-fx-background-color: #6574F7;" text="Create player" textFill="WHITE">
                                     <HBox.margin>
                                         <Insets right="10.0" />
                                     </HBox.margin>
@@ -55,7 +55,7 @@
                         </HBox>
                         <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="46.0" prefWidth="321.0">
                             <children>
-                                <Button fx:id="gameDurationButton" mnemonicParsing="false" style="-fx-background-color: #6574F7;" text="Game duration" textFill="WHITE">
+                                <Button fx:id="gameDurationButton" mnemonicParsing="false" onAction="#handleEditGameDuration" style="-fx-background-color: #6574F7;" text="Game duration" textFill="WHITE">
                                     <HBox.margin>
                                         <Insets right="10.0" />
                                     </HBox.margin>
@@ -63,7 +63,7 @@
                                         <Font name="Poppins Bold" size="12.0" />
                                     </font>
                                 </Button>
-                                <Button fx:id="lobbyTimeButton" mnemonicParsing="false" style="-fx-background-color: #6574F7;" text="Lobby time" textFill="WHITE">
+                                <Button fx:id="lobbyTimeButton" mnemonicParsing="false" onAction="#handleEditLobbyTime" style="-fx-background-color: #6574F7;" text="Lobby time" textFill="WHITE">
                                     <font>
                                         <Font name="Poppins Bold" size="12.0" />
                                     </font>
