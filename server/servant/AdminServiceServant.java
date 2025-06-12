@@ -98,12 +98,12 @@ public class AdminServiceServant extends AdminServicePOA {
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
                     PlayerModel player = new PlayerModel();
-                    player.pfp = rs.getBytes("pfp");
+//                    player.pfp = rs.getBytes("pfp");
                     player.player_id = rs.getInt("player_id");
                     player.username = rs.getString("username");
                     player.password = rs.getString("password");
                     player.totalWinCount = rs.getInt("wins");
-                    player.loggedIn = rs.getInt("loggedin");
+//                    player.loggedIn = rs.getInt("loggedin");
                     return player;
                 }
             }
@@ -121,12 +121,12 @@ public class AdminServiceServant extends AdminServicePOA {
              ResultSet rs = stmt.executeQuery(sql)) {
             while (rs.next()) {
                 PlayerModel player = new PlayerModel();
-                player.pfp = rs.getBytes("pfp");
+//                player.pfp = rs.getBytes("pfp");
                 player.player_id = rs.getInt("player_id");
                 player.username = rs.getString("username");
                 player.password = rs.getString("password");
                 player.totalWinCount = rs.getInt("wins");
-                player.loggedIn = rs.getInt("loggedin");
+//                player.loggedIn = rs.getInt("loggedin");
                 players.add(player);
             }
         } catch (SQLException e) {
@@ -144,12 +144,12 @@ public class AdminServiceServant extends AdminServicePOA {
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     PlayerModel player = new PlayerModel();
-                    player.pfp = rs.getBytes("pfp");
+//                    player.pfp = rs.getBytes("pfp");
                     player.player_id = rs.getInt("player_id");
                     player.username = rs.getString("username");
                     player.password = rs.getString("password");
                     player.totalWinCount = rs.getInt("wins");
-                    player.loggedIn = rs.getInt("loggedin");
+//                    player.loggedIn = rs.getInt("loggedin");
                     players.add(player);
                 }
             }
