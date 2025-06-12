@@ -10,7 +10,7 @@ import servant.AdminServiceServant;
 import common.exceptions.InvalidInputException;
 import common.model.player.PlayerModel;
 
-//TODO double check if these are the only two fields to be inserted, polish error message when duplicate username is detected
+//TODO double check if these are the only two fields to be inserted
 public class AdminCreatePlayerController {
 
     @FXML private TextField usernameTextField;
@@ -46,7 +46,7 @@ public class AdminCreatePlayerController {
             usernameTextField.clear();
             passwordTextField.clear();
         } catch (InvalidInputException e) {
-            showAlert(Alert.AlertType.ERROR, "Creation Failed", e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Creation Failed", "Username already exists");
         } catch (Exception e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Error", "Failed to create player: " + e.getMessage());

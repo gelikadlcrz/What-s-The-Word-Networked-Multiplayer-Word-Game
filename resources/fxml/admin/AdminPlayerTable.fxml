@@ -1,50 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-
-<AnchorPane fx:id="mainPane" prefHeight="327.0" prefWidth="528.0" style="-fx-background-color: #3E0BB2;" xmlns="http://javafx.com/javafx/"
-            xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminPlayerTableController">
+<AnchorPane fx:id="mainPane" prefHeight="327.0" prefWidth="528.0" style="-fx-background-color: #3E0BB2;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminPlayerTableController">
     <children>
-        <TableView fx:id="allPlayersTable" layoutX="38.0" layoutY="66.0" prefHeight="190.0" prefWidth="452.0">
-            <columns>
-                <TableColumn prefWidth="75.0" text="C1" />
-                <TableColumn prefWidth="75.0" text="C2" />
-            </columns>
-        </TableView>
-        <HBox layoutX="215.0" layoutY="264.0">
-            <children>
-                <Button fx:id="editButton" mnemonicParsing="false" style="-fx-background-color: #6574F7;" text="Edit" textFill="WHITE">
-                    <font>
-                        <Font name="Poppins Bold" size="12.0" />
-                    </font>
-                </Button>
-                <Button fx:id="deleteButton" mnemonicParsing="false" style="-fx-background-color: #6574F7;" text="Delete" textFill="WHITE">
-                    <HBox.margin>
-                        <Insets left="10.0" />
-                    </HBox.margin>
-                    <font>
-                        <Font name="Poppins Bold" size="12.0" />
-                    </font>
-                </Button>
-            </children>
-        </HBox>
-        <Button fx:id="backButton" layoutX="38.0" layoutY="28.0" mnemonicParsing="false" style="-fx-background-color: #6574F7;" text="Back" textFill="WHITE">
-            <font>
-                <Font name="Poppins Bold" size="12.0" />
-            </font>
-        </Button>
-        <Text fill="WHITE" layoutX="205.0" layoutY="44.0" strokeType="OUTSIDE" strokeWidth="0.0" text="Admin Player View">
-            <font>
-                <Font name="Poppins Black" size="12.0" />
-            </font>
-        </Text>
+      <VBox alignment="CENTER" prefHeight="327.0" prefWidth="528.0">
+         <children>
+              <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Admin Player View" wrappingWidth="98.48046875">
+                  <font>
+                      <Font name="Poppins Black" size="12.0" />
+                  </font>
+              </Text>
+            <HBox alignment="CENTER" prefHeight="51.0" prefWidth="478.0" spacing="5.0">
+               <children>
+                  <ImageView fx:id="backButton" fitHeight="27.0" fitWidth="56.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../assets/backImage.png" />
+                     </image>
+                     <HBox.margin>
+                        <Insets right="10.0" />
+                     </HBox.margin>
+                  </ImageView>
+                  <TextField fx:id="searchTextField" prefHeight="26.0" prefWidth="328.0" />
+                  <ImageView fx:id="searchButton" fitHeight="31.0" fitWidth="69.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../assets/searchButton.png" />
+                     </image>
+                  </ImageView>
+               </children>
+            </HBox>
+              <TableView fx:id="allPlayersTable" prefHeight="175.0" prefWidth="468.0">
+                  <columns>
+                      <TableColumn fx:id="pfpColumn" prefWidth="47.0" text="Profile" />
+                      <TableColumn fx:id="usernameColumn" prefWidth="163.0" text="Username" />
+                  <TableColumn fx:id="winsColumn" prefWidth="82.0" text="Total Wins" />
+                  <TableColumn fx:id="statusColumn" minWidth="0.0" prefWidth="105.0" text="Status" />
+                  <TableColumn fx:id="editColumn" prefWidth="37.0" />
+                  <TableColumn fx:id="deleteColumn" prefWidth="33.0" />
+                  </columns>
+              </TableView>
+              <HBox alignment="CENTER" prefHeight="38.0" prefWidth="468.0">
+                  <children>
+                  <ImageView fx:id="deleteButton" fitHeight="27.0" fitWidth="122.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@../../assets/deleteButton.png" />
+                     </image>
+                  </ImageView>
+                  </children>
+              </HBox>
+         </children>
+         <padding>
+            <Insets left="30.0" right="30.0" />
+         </padding>
+      </VBox>
     </children>
 </AnchorPane>

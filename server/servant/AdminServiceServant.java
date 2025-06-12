@@ -92,17 +92,71 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public PlayerModel getPlayerDetails(int playerId) {
+        String sql = "SELECT * FROM players WHERE player_id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, playerId);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    PlayerModel player = new PlayerModel();
+                    player.pfp = rs.getBytes("pfp");
+                    player.player_id = rs.getInt("player_id");
+                    player.username = rs.getString("username");
+                    player.password = rs.getString("password");
+                    player.totalWinCount = rs.getInt("wins");
+                    player.loggedIn = rs.getInt("loggedin");
+                    return player;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         return null;
     }
 
     @Override
     public PlayerModel[] getAllPlayers() {
-        return new PlayerModel[0];
+        List<PlayerModel> players = new ArrayList<>();
+        String sql = "SELECT * FROM players";
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                PlayerModel player = new PlayerModel();
+                player.pfp = rs.getBytes("pfp");
+                player.player_id = rs.getInt("player_id");
+                player.username = rs.getString("username");
+                player.password = rs.getString("password");
+                player.totalWinCount = rs.getInt("wins");
+                player.loggedIn = rs.getInt("loggedin");
+                players.add(player);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return players.toArray(new PlayerModel[0]);
     }
 
     @Override
     public PlayerModel[] searchPlayers(String username) {
-        return new PlayerModel[0];
+        List<PlayerModel> players = new ArrayList<>();
+        String sql = "SELECT * FROM players WHERE username LIKE ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, "%" + username + "%");
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    PlayerModel player = new PlayerModel();
+                    player.pfp = rs.getBytes("pfp");
+                    player.player_id = rs.getInt("player_id");
+                    player.username = rs.getString("username");
+                    player.password = rs.getString("password");
+                    player.totalWinCount = rs.getInt("wins");
+                    player.loggedIn = rs.getInt("loggedin");
+                    players.add(player);
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return players.toArray(new PlayerModel[0]);
     }
 
     @Override
