@@ -166,9 +166,16 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public boolean deletePlayer(int playerId) {
-        return false;
+        String sql = "DELETE FROM players WHERE player_id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setInt(1, playerId);
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
-
     @Override
     public boolean setGameLobbyWaitingDuration(int durationInSeconds) throws InvalidInputException {
         if (durationInSeconds <= 0) {

@@ -56,7 +56,7 @@ public class AdminEditWaitingTime {
 
             int currentWaiting = adminServiceServant.getGameLobbyWaitingDuration();
             if(currentWaiting == waitingTime){
-                showAlert(Alert.AlertType.ERROR, "Input Error", "Duration is already set to " + currentWaiting);
+                showAlert(Alert.AlertType.ERROR, "Input Error", "Waiting Time is already set to " + currentWaiting);
                 return;
             }
 
