@@ -2,16 +2,18 @@ package admin.controller;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.stage.Stage;
 import javafx.util.converter.IntegerStringConverter;
 import servant.AdminServiceServant;
 import common.exceptions.InvalidInputException;
 
 import java.util.function.UnaryOperator;
-//TODO close window after editing, when button is clicked if there are no changes window should close to prevent
-// duplicate entries in db, also perhaps add a button to reset settings
+//TODO add a button to reset settings, add label for current value- prompt text won't show cause the text field is auto focused idk how to prevent it
+
 public class AdminEditGameDuration {
 
     @FXML private TextField gameDurationTextField;
@@ -19,18 +21,6 @@ public class AdminEditGameDuration {
 
     @FXML
     public void initialize() {
-        // Set text formatter to only allow numbers
-        UnaryOperator<TextFormatter.Change> integerFilter = change -> {
-            String newText = change.getControlNewText();
-            if (newText.matches("\\d*")) {
-                return change;
-            }
-            return null;
-        };
-
-        gameDurationTextField.setTextFormatter(
-                new TextFormatter<>(new IntegerStringConverter(), 0, integerFilter)
-        );
 
         // Load current duration
         loadCurrentDuration();
@@ -38,7 +28,7 @@ public class AdminEditGameDuration {
 
     private void loadCurrentDuration() {
         int currentDuration = adminServiceServant.getGameRoundDuration();
-        gameDurationTextField.setText(String.valueOf(currentDuration));
+        gameDurationTextField.setPromptText(String.valueOf(currentDuration));
     }
 
     @FXML
@@ -51,12 +41,31 @@ public class AdminEditGameDuration {
                 return;
             }
 
-            int duration = Integer.parseInt(input);
+            //Moved number validation here
+            int duration;
+            try {
+                duration= Integer.parseInt(input);
+                if (duration <= 0) {
+                    showAlert(Alert.AlertType.ERROR, "Input Error", "Duration must be greater than 0");
+                    return;
+                }
+            } catch (NumberFormatException e) {
+                showAlert(Alert.AlertType.ERROR, "Input Error", "Invalid input. Please enter a whole number only");
+                return;
+            }
+
+            int currentDuration = adminServiceServant.getGameRoundDuration();
+            if(currentDuration == duration){
+                showAlert(Alert.AlertType.ERROR, "Input Error", "Duration is already set to " + currentDuration);
+                return;
+            }
 
             // Update duration through service
             boolean success = adminServiceServant.setGameRoundDuration(duration);
 
             if (success) {
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                stage.close();
                 showAlert(Alert.AlertType.INFORMATION, "Success",
                         "Game round duration updated to " + duration + " seconds");
             } else {
