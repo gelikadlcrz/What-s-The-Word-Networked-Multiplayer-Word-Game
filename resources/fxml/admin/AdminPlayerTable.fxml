@@ -12,11 +12,11 @@
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane fx:id="mainPane" prefHeight="327.0" prefWidth="528.0" style="-fx-background-color: #3E0BB2;" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminPlayerTableController">
+<AnchorPane fx:id="mainPane" prefHeight="327.0" prefWidth="528.0" style="-fx-background-color: #3E0BB2;" styleClass="player-table" stylesheets="@../../styles/Admin.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminPlayerTableController">
     <children>
       <VBox alignment="CENTER" prefHeight="327.0" prefWidth="528.0">
          <children>
-              <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" text="Admin Player View" wrappingWidth="98.48046875">
+              <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="label" text="Admin Player View" textAlignment="CENTER" wrappingWidth="209.48046875">
                   <font>
                       <Font name="Poppins Black" size="12.0" />
                   </font>
@@ -41,12 +41,12 @@
             </HBox>
               <TableView fx:id="allPlayersTable" prefHeight="175.0" prefWidth="468.0">
                   <columns>
-                      <TableColumn fx:id="pfpColumn" prefWidth="47.0" text="Profile" />
-                      <TableColumn fx:id="usernameColumn" prefWidth="163.0" text="Username" />
-                  <TableColumn fx:id="winsColumn" prefWidth="82.0" text="Total Wins" />
-                  <TableColumn fx:id="statusColumn" minWidth="0.0" prefWidth="105.0" text="Status" />
-                  <TableColumn fx:id="editColumn" prefWidth="37.0" />
-                  <TableColumn fx:id="deleteColumn" prefWidth="33.0" />
+                      <TableColumn fx:id="pfpColumn" prefWidth="60.0" text="Profile" />
+                      <TableColumn fx:id="usernameColumn" prefWidth="136.0" text="Username" />
+                  <TableColumn fx:id="winsColumn" prefWidth="86.10263061523438" text="Total Wins" />
+                  <TableColumn fx:id="statusColumn" minWidth="0.0" prefWidth="98.6510009765625" text="Status" />
+                  <TableColumn fx:id="editColumn" prefWidth="37.8651123046875" />
+                  <TableColumn fx:id="deleteColumn" prefWidth="32.595306396484375" />
                   </columns>
               </TableView>
               <HBox alignment="CENTER" prefHeight="38.0" prefWidth="468.0">

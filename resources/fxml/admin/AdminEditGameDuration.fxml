@@ -7,13 +7,16 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Text?>
 
-<AnchorPane prefHeight="178.0" prefWidth="237.0" xmlns="http://javafx.com/javafx/" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminEditGameDuration">
+<AnchorPane prefHeight="178.0" prefWidth="237.0" stylesheets="@../../styles/Admin.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="admin.controller.AdminEditGameDuration">
     <children>
         <VBox alignment="CENTER" prefHeight="180.0" prefWidth="244.0" spacing="10.0" style="-fx-border-radius: 10; -fx-background-color: #DD63D3; -fx-border-color: #3D0BB2; -fx-border-width: 2; -fx-background-radius: 10;">
             <children>
-                <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Edit Game Duration" />
+                <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="label" text="Edit Game Duration" />
                 <TextField fx:id="gameDurationTextField" promptText="current setting" />
-                <Button fx:id="doneButton" mnemonicParsing="false" onAction="#handleEditGameDuration" text="Done" />
+                <Button fx:id="doneButton" maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" mnemonicParsing="false" onAction="#handleEditGameDuration" prefHeight="25.0" prefWidth="66.0" styleClass="doneButton" text="Done">
+               <padding>
+                  <Insets bottom="1.0" />
+               </padding></Button>
             </children>
          <padding>
             <Insets left="20.0" right="20.0" />
