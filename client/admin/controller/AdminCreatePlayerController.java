@@ -4,7 +4,10 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
+import javafx.scene.effect.DropShadow;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import servant.AdminServiceServant;
 import common.exceptions.InvalidInputException;
@@ -15,8 +18,15 @@ public class AdminCreatePlayerController {
 
     @FXML private TextField usernameTextField;
     @FXML private TextField passwordTextField;
+    @FXML private Button doneButton;
     private final AdminServiceServant adminServiceServant = new AdminServiceServant();
 
+    private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
+
+    public void initialize(){
+        dropShadow.setRadius(0);
+        doneButton.setEffect(dropShadow);
+    }
     // Not sure yet if only these fields will be input, will updated if kulang
     @FXML
     public void handleCreatePlayer(ActionEvent event) {
