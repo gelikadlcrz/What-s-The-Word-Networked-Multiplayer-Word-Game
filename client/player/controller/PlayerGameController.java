@@ -26,10 +26,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 
 public class PlayerGameController {
@@ -465,8 +462,11 @@ public class PlayerGameController {
         Parent loadScreen = loader.load();
         GameScoreBoardController controller = loader.getController();
 
-//        ArrayList<PlayerModel> players = gameModel.players.
-//        controller.setPlayerModel();
+        ArrayList<PlayerModel> players = new ArrayList<>();
+
+        Collections.addAll(players, gameModel.players);
+
+        controller.setPlayerModel(players);
 
         // Clear the VBox and insert the load screen
         leftVBox.getChildren().clear();

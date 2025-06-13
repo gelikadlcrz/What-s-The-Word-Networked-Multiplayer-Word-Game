@@ -20,7 +20,7 @@
                   <Insets top="10.0" />
                </VBox.margin>
             </ImageView>
-            <TableView fx:id="tableScoreBoard" prefHeight="328.0" prefWidth="251.0">
+            <TableView fx:id="tableScoreBoard" prefHeight="328.0" prefWidth="251.0" styleClass="ranking-table" stylesheets="@../../styles/Player.css">
               <columns>
                 <TableColumn prefWidth="125.60004270076752" text="username" />
                 <TableColumn prefWidth="123.99993896484375" text="wins" />
