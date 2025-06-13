@@ -9,6 +9,7 @@ import common.model.game.GameStatus;
 import common.model.game.GuessResult;
 import common.model.player.PlayerModel;
 import common.services.game.GameCallback;
+import common.services.game.GameService;
 import common.services.player.PlayerServicePOA;
 import database.DB;
 
@@ -753,7 +754,6 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
                 PlayerModel winnerDetails = activePlayerCache.get(playerInGame.player_id);
 
-                // TODO: Add win to database
                 System.out.println("Recording game win in database for player ID: " + winnerDetails.player_id);
                 boolean success = database.incrementPlayerWins(winnerDetails.player_id);
 
@@ -778,16 +778,11 @@ public class PlayerServiceServant extends PlayerServicePOA {
     }
 
     //TODO: words should be from the set of sample words
-    //randomizes random word
-/*    private String pickRandomWord() {
-        String[] wordPool = {"sunrise", "sunset", "morning", "afternoon", "evening", "night", "dawn", "dusk",
-                "midday", "midnight", "twilight", "noon", "daylight", "moonlight", "starry", "breakfast", "lunch",
-                "dinner", "coffee", "tea", "work", "play", "relax", "sleep", "dream", "wake", "exercise",
-                "sunshine", "cloudy", "rainy", "stormy", "clear", "breeze", "horizon", "glow", "shadows", "light",
-                "darkness"};
-        int index = new java.util.Random().nextInt(wordPool.length);
-        return wordPool[index];
-    }*/
+//    //randomizes random word
+//   private String pickRandomWord() {
+//       GameServiceServant gameService = new GameServiceServant(this);
+//       gameService.getNextUniqueWord()
+//   }
 
     @Override
     public PlayerModel[] getLeaderboard(int topN) {

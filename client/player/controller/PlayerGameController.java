@@ -80,6 +80,7 @@ public class PlayerGameController {
     private Text gameTimerText;
     private Timeline gameTimer;
     private int secondsRemaining;
+    private int roundDuration;
 
     //Main Vbox
     @FXML private VBox leftVBox;
@@ -106,6 +107,14 @@ public class PlayerGameController {
 
     public void setCurrentWordLength(int currentWordLength) {
         this.currentWordLength = currentWordLength;
+    }
+
+    public void setSecondsRemaining(int secondsRemaining) {
+        this.secondsRemaining = secondsRemaining;
+    }
+
+    public void setRoundDuration(int roundDuration) {
+        this.roundDuration = roundDuration;
     }
 
     public void setLetterBox(int wordLength) {
@@ -423,7 +432,7 @@ public class PlayerGameController {
         gameTimer.stop(); // ensures that timer stops
         this.currentGameDetails = gameModel;
         int nxtRound = gameModel.roundsPlayed.length - 1;
-        setRoundDetails(gameModel.roundsPlayed[nxtRound]);
+        setRoundDetails(gameModel.roundsPlayed[nxtRound], gameModel.gameRoundDuration);
         // Use Platform.runLater to ensure this code runs on the JavaFX Application Thread
         Platform.runLater(() -> {
             try {
@@ -444,10 +453,30 @@ public class PlayerGameController {
                 e.printStackTrace();
             }
         });
+        try {
+            showScoreBoard(gameModel);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    public void setRoundDetails(GameRound gameRound){
+    public void showScoreBoard(GameModel gameModel) throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/GameScoreBoard.fxml"));
+        Parent loadScreen = loader.load();
+        GameScoreBoardController controller = loader.getController();
+
+//        ArrayList<PlayerModel> players = gameModel.players.
+//        controller.setPlayerModel();
+
+        // Clear the VBox and insert the load screen
+        leftVBox.getChildren().clear();
+        leftVBox.getChildren().add(loadScreen);
+
+    }
+
+    public void setRoundDetails(GameRound gameRound, int roundDuration){
         setCurrentWordLength(gameRound.wordToGuess.length());
+        setRoundDuration(roundDuration);
     }
 
     //call after count down in round loading screen is finished
@@ -478,7 +507,7 @@ public class PlayerGameController {
             newController.initData(application, currentPlayer, currentGameDetails, gameService);
 
             int newWordLength = currentGameDetails.roundsPlayed[currentGameDetails.currentRoundNumber - 1].wordToGuess.length();
-
+            newController.setSecondsRemaining(roundDuration);
             newController.setLetterBox(newWordLength);
 
             stage.setScene(new Scene(root));

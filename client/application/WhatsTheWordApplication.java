@@ -84,7 +84,7 @@ public class WhatsTheWordApplication extends Application {
     public void initializeORBAndServices() throws InvalidName, AdapterInactive, WrongPolicy, ServantNotActive, org.omg.CosNaming.NamingContextPackage.InvalidName, CannotProceed, NotFound {
         Properties props = new Properties();
         props.put("org.omg.CORBA.ORBInitialPort", "900");
-        props.put("org.omg.CORBA.ORBInitialHost", "localhost");
+        props.put("org.omg.CORBA.ORBInitialHost", "10.88.178.221");
 
         orb = ORB.init(new String[]{}, props);
 
