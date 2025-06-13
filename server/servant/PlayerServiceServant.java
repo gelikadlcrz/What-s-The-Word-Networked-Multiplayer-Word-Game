@@ -90,12 +90,12 @@ public class PlayerServiceServant extends PlayerServicePOA {
             loggedInPlayers.put(authenticatedPlayer.player_id, true);
             activePlayerCache.put(authenticatedPlayer.player_id, authenticatedPlayer); // cache player data
 
+            System.out.println("\n[LOGIN] Player " + authenticatedPlayer.username + " (ID: " + authenticatedPlayer.player_id + ") has logged in.");
+
             if (callback != null) {
                 playerCallbacks.put(authenticatedPlayer.player_id, callback);
                 System.out.println("[LOGIN] Callback for Player " + authenticatedPlayer.player_id + " has been registered.");
             }
-
-            System.out.println("\n[LOGIN] Player " + authenticatedPlayer.username + " (ID: " + authenticatedPlayer.player_id + ") has logged in.");
 
             return authenticatedPlayer;
 
@@ -638,7 +638,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
         GameModel gameModel = games.get((int) game_id);
         if (gameModel == null) {
-            System.err.println("[ROUND END] Game ID " + game_id + " not found.");
+            // System.err.println("[ROUND END] Game ID " + game_id + " not found.");
             return;
         }
 
@@ -647,33 +647,34 @@ public class PlayerServiceServant extends PlayerServicePOA {
             return;
         }
 
-        gameModel.roundsPlayed[round - 1].roundEnded = true; // set current round as ended
+        GameRound endedRound = gameModel.roundsPlayed[round - 1];
+
+        if(endedRound.roundEnded) {
+            System.out.println("[ROUND END] Skipping duplicate call for round: " + round);
+            return;
+        }
+
+        endedRound.roundEnded = true;
 
         checkForGameWinner(gameModel);
 
-        // game status checker to prevent a new round from starting
         if (gameModel.status == GameStatus.COMPLETED) {
-            System.out.println("[GAME END] Game " + game_id + " has ended. ");
-
+            System.out.println("[GAME END] Game " + game_id + " has concluded. Cleaning up.");
             games.remove((int) game_id);
             for (int player_id : gameModel.player_ids) {
                 playerToGameMap.remove(player_id);
             }
-
             return;
         }
 
-        System.out.println("[ROUND END] Round " + round + " ended. Preparing for the next round.");
-        setRoundDetails(gameModel); // Prepare next round
-
-        GameRound nextRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
+        System.out.println("[ROUND END] Round " + round + " ended. Winner: " + endedRound.roundWinner_id + ". Preparing for the next round.");
+        setRoundDetails(gameModel);
 
         for (int playerId : gameModel.player_ids) {
             GameCallback callback = playerCallbacks.get(playerId);
-
             if (callback != null) {
                 try {
-                    callback.onRoundEnd(nextRound, gameModel);
+                    callback.onRoundEnd(endedRound, gameModel);
                 } catch (Exception e) {
                     System.err.println("[ROUND END] Failed to notify player " + playerId + ": " + e.getMessage());
                 }
@@ -682,8 +683,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
             }
         }
 
-        GameRound endedRound = gameModel.roundsPlayed[gameModel.currentRoundNumber - 1];
-        System.out.println("[ROUND END] Round " + endedRound.roundNumber + " ended. Winner: " + endedRound.roundWinner_id + ". Next round: " + nextRound.roundNumber);
+        System.out.println("[ROUND END] Callback sent for Round " + endedRound.roundNumber + ". Next round will be " + gameModel.currentRoundNumber + ".");
     }
 
 
