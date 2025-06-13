@@ -21,6 +21,8 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     DB database = new DB();
 
+    private GameServiceServant gameService;
+
     // Instance variables for managing player and game sessions
     private final Map<Integer, Boolean> loggedInPlayers;
     private final Map<Integer, GameCallback> playerCallbacks;
@@ -56,6 +58,11 @@ public class PlayerServiceServant extends PlayerServicePOA {
         });
 
         lobbyReadyCheckTasks = new ConcurrentHashMap<>();
+    }
+
+    // Used for the words.txt file loading
+    public void setGameService(GameServiceServant gameService) {
+        this.gameService = gameService;
     }
 
     @Override
@@ -579,7 +586,13 @@ public class PlayerServiceServant extends PlayerServicePOA {
         // Create a new round
         GameRound newRound = new GameRound();
         newRound.roundNumber = gameModel.currentRoundNumber + 1;
-        newRound.wordToGuess = pickRandomWord(); // Ensure this returns a valid word
+
+        try {
+            newRound.wordToGuess = gameService.getNextUniqueWord(gameModel.game_id);
+        } catch (IllegalStateException e) {
+            System.err.println("Could not get a new word for game " + gameModel.game_id + ": " + e.getMessage());
+            return gameModel;
+        }
 
         // Check if the wordToGuess is valid
         if (newRound.wordToGuess == null || newRound.wordToGuess.isEmpty()) {
@@ -766,7 +779,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
 
     //TODO: words should be from the set of sample words
     //randomizes random word
-    private String pickRandomWord() {
+/*    private String pickRandomWord() {
         String[] wordPool = {"sunrise", "sunset", "morning", "afternoon", "evening", "night", "dawn", "dusk",
                 "midday", "midnight", "twilight", "noon", "daylight", "moonlight", "starry", "breakfast", "lunch",
                 "dinner", "coffee", "tea", "work", "play", "relax", "sleep", "dream", "wake", "exercise",
@@ -774,7 +787,7 @@ public class PlayerServiceServant extends PlayerServicePOA {
                 "darkness"};
         int index = new java.util.Random().nextInt(wordPool.length);
         return wordPool[index];
-    }
+    }*/
 
     @Override
     public PlayerModel[] getLeaderboard(int topN) {

@@ -22,13 +22,6 @@ public class GameServiceServant extends GameServicePOA {
         this.random = new Random();
         loadWordsFromFile("server/words.txt");
     }
-    public GameServiceServant() {
-        this.playerService = playerService;
-        this.allWords = new ArrayList<>();
-        this.usedWordsPerGame = new HashMap<>();
-        this.random = new Random();
-        loadWordsFromFile("server/words.txt");
-    }
 
     private void loadWordsFromFile(String filename) {
         try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {

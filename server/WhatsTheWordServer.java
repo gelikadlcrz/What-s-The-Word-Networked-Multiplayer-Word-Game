@@ -33,6 +33,8 @@ public class WhatsTheWordServer {
             GameServiceServant gameServiceImpl = new GameServiceServant(playerServiceImpl);
             AdminServiceServant adminServiceImpl = new AdminServiceServant();
 
+            playerServiceImpl.setGameService(gameServiceImpl);
+
             // get object reference from the servant (implementation classes)
             org.omg.CORBA.Object gameServiceRef = rootPoa.servant_to_reference(gameServiceImpl);
             org.omg.CORBA.Object playerServiceRef = rootPoa.servant_to_reference(playerServiceImpl);
