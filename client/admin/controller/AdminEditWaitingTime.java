@@ -5,9 +5,12 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.converter.IntegerStringConverter;
 import servant.AdminServiceServant;
@@ -17,14 +20,19 @@ import java.util.function.UnaryOperator;
 
 //TODO add a button to reset settings, add label for current value- prompt text won't show cause the text field is auto focused idk how to prevent it
 public class AdminEditWaitingTime {
-    @FXML
-    private TextField waitingTimeTextField;
+
+    @FXML private TextField waitingTimeTextField;
+    @FXML private Button doneButton;
     private final AdminServiceServant adminServiceServant = new AdminServiceServant();
+    private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
+
 
     @FXML
     public void initialize() {
         // Load current waiting time
         loadCurrentWaitingTime();
+        dropShadow.setRadius(0);
+        doneButton.setEffect(dropShadow);
     }
 
     private void loadCurrentWaitingTime() {
