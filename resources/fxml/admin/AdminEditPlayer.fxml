@@ -11,10 +11,10 @@
     <children>
         <VBox alignment="CENTER" prefHeight="180.0" prefWidth="244.0" spacing="10.0" style="-fx-border-radius: 10; -fx-background-color: #DD63D3; -fx-border-color: #3D0BB2; -fx-border-width: 2; -fx-background-radius: 10;" stylesheets="@../../styles/Admin.css">
             <children>
-                <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="label" text="Create a Player" />
+                <Text fill="WHITE" strokeType="OUTSIDE" strokeWidth="0.0" styleClass="label" text="Edit Player" />
                 <TextField fx:id="usernameTextField" promptText="username" />
                 <TextField fx:id="passwordTextField" promptText="password" />
-                <Button fx:id="doneButton" mnemonicParsing="false" onAction="#handleEditPlayer" prefHeight="25.0" prefWidth="120.0" styleClass="doneButton" stylesheets="@../../styles/Admin.css" text="Create Player" />
+                <Button fx:id="doneButton" mnemonicParsing="false" onAction="#handleEditPlayer" prefHeight="25.0" prefWidth="120.0" styleClass="doneButton" stylesheets="@../../styles/Admin.css" text="Edit Player" />
             </children>
             <padding>
                 <Insets left="20.0" right="20.0" />
