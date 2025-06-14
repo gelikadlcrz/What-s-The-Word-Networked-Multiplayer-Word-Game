@@ -29,43 +29,56 @@ public class AdminEditPlayerController {
 
     public void setPlayerData(PlayerModel player) {
         this.player = player;
+        // Set prompt text with current values
+        usernameTextField.setPromptText("Current: " + player.username);
+        passwordTextField.setPromptText("Current: " + player.password );
     }
 
     @FXML
     public void handleEditPlayer(ActionEvent event){
-        String username = usernameTextField.getText().trim();
-        String password = passwordTextField.getText().trim();
+        String newUsername = usernameTextField.getText().trim();
+        String newPassword = passwordTextField.getText().trim();
 
-        // Validate input
-        if (username.isEmpty() || password.isEmpty()) {
-            showAlert(Alert.AlertType.ERROR, "Input Error", "Username or password cannot be empty");
+        // Determine what to update
+        boolean updateUsername = !newUsername.isEmpty();
+        boolean updatePassword = !newPassword.isEmpty();
+
+        // If no changes requested
+        if (!updateUsername && !updatePassword) {
+            showAlert(Alert.AlertType.INFORMATION, "No Changes",
+                    "No changes were made to player details");
             return;
         }
 
+        // Use current values if fields are empty
+        String finalUsername = updateUsername ? newUsername : player.username;
+        String finalPassword = updatePassword ? newPassword : player.password;
+
         try {
-            // Create player through service
-            if(adminServiceServant.updatePlayerDetails(player.player_id, username, password)){
-                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                stage.close();
+            // Update player through service
+            if(adminServiceServant.updatePlayerDetails(player.player_id, finalUsername, finalPassword)){
+                // Update local player model
+                if(updateUsername) player.username = finalUsername;
+                if(updatePassword) player.password = finalPassword;
 
                 // Show success message
                 showAlert(Alert.AlertType.INFORMATION, "Success",
-                        "Player edited successfully!\n" +
+                        "Player updated successfully!\n" +
                                 "ID: " + player.player_id + "\n" +
-                                "Username: " + username);
+                                "Username: " + player.username);
 
-                // Clear fields for next entry
-                usernameTextField.clear();
-                passwordTextField.clear();
-            }else{
-                showAlert(Alert.AlertType.ERROR, "Error", "Failed to edit player");
+                // Close the window
+                Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                stage.close();
+            } else {
+                showAlert(Alert.AlertType.ERROR, "Error", "Failed to update player details");
             }
-
         } catch (InvalidInputException e) {
-            showAlert(Alert.AlertType.ERROR, "Edit Player Failed", "Username already exists");
+            showAlert(Alert.AlertType.ERROR, "Update Failed",
+                    "Username '" + finalUsername + "' is already taken");
         } catch (Exception e) {
             e.printStackTrace();
-            showAlert(Alert.AlertType.ERROR, "Error", "Failed to edit player: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Error", "Failed to update player: " + e.getMessage());
         }
     }
 

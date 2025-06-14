@@ -41,12 +41,10 @@
             </HBox>
               <TableView fx:id="allPlayersTable" prefHeight="175.0" prefWidth="468.0">
                   <columns>
-                      <TableColumn fx:id="pfpColumn" prefWidth="60.0" text="Profile" />
-                      <TableColumn fx:id="usernameColumn" prefWidth="136.0" text="Username" />
-                  <TableColumn fx:id="winsColumn" prefWidth="86.10263061523438" text="Total Wins" />
-                  <TableColumn fx:id="statusColumn" minWidth="0.0" prefWidth="98.6510009765625" text="Status" />
-                  <TableColumn fx:id="editColumn" prefWidth="37.8651123046875" />
-                  <TableColumn fx:id="deleteColumn" prefWidth="32.595306396484375" />
+                      <TableColumn fx:id="usernameColumn" prefWidth="193.0" text="Username" />
+                  <TableColumn fx:id="winsColumn" prefWidth="141.5" text="Total Wins" />
+                  <TableColumn fx:id="editColumn" prefWidth="53.0" />
+                  <TableColumn fx:id="deleteColumn" minWidth="0.0" prefWidth="51.0" />
                   </columns>
               </TableView>
               <HBox alignment="CENTER" prefHeight="38.0" prefWidth="468.0">
