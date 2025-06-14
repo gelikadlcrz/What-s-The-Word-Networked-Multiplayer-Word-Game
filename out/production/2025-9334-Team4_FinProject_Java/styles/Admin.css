@@ -2,3 +2,81 @@
   -fx-background-image: url("/assets/background-img.png");
   -fx-background-size: cover;
 }
+
+@font-face {
+    font-family: Poppins Black;
+    src: url('/assets/fonts/Poppins-Black.ttf');
+}
+@font-face {
+    font-family: Poppins Bold;
+    src: url('/assets/fonts/Poppins-Bold.ttf');
+}
+}@font-face {
+     font-family: Poppins Medium;
+     src: url('/assets/fonts/Poppins-Medium.ttf');
+}
+}@font-face {
+      font-family: Poppins Light;
+      src: url('/assets/fonts/Poppins-Light.ttf');
+}
+}@font-face {
+      font-family: Poppins Regular;
+      src: url("/assets/fonts/Poppins-Regular.ttf");
+}
+@font-face {
+      font-family: Borel Regular;
+      src: url('/assets/fonts/Borel-Regular.ttf');
+}
+
+.label{
+    -fx-font-size: 18px;
+    -fx-font-family: "Poppins Bold";
+    -fx-text-fill: #F8F8F8;
+}
+.label2{
+    -fx-font-size: 14px;
+    -fx-font-family: "Poppins Bold";
+    -fx-text-fill: #F8F8F8;
+}
+
+.doneButton{
+    -fx-background-color: #DD63D3;
+    -fx-border-color: #3D0BB2;
+    -fx-border-width: 1.5px;
+    -fx-font-family: "Poppins Bold";
+    -fx-text-fill: #F8F8F8;
+}
+
+.player-table {
+    -fx-border-color: #3D0BB2;
+    -fx-border-width: 2px;
+    -fx-border-radius: 5px;
+    -fx-background-color: #F8F8F8;
+}
+
+.player-table .column-header-background {
+    -fx-background-color: #F8F8F8;
+    -fx-border-color: #3D0BB2;
+    -fx-border-width: 0 0 1px 0;
+}
+
+.player-table .column-header {
+    -fx-background-color: transparent;
+    -fx-border-color: #3D0BB2;
+    -fx-border-width: 0 1px 0 0;
+    -fx-alignment: CENTER;
+    -fx-padding: 10px 5px;
+}
+
+.player-table .column-header .label {
+    -fx-text-fill: #3D0BB2;
+    -fx-font-weight: bold;
+}
+
+.player-table .table-cell {
+    -fx-background-color: #F8F8F8;
+    -fx-border-color: #3D0BB2;
+    -fx-border-width: 0 1px 1px 0;
+    -fx-alignment: CENTER;
+    -fx-padding: 8px 5px;
+}
