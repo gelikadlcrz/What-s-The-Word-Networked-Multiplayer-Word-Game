@@ -162,9 +162,27 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public boolean updatePlayerDetails(int playerId, String username, String password) throws InvalidInputException {
-        return false;
-    }
+        // Check if new username is taken by another player
+        try {
+            if (usernameExists(username, playerId)) {
+                throw new InvalidInputException("Username already exists");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
 
+        String sql = "UPDATE players SET username = ?, password = ? WHERE player_id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setString(1, username);
+            stmt.setString(2, password);
+            stmt.setInt(3, playerId);
+            int affectedRows = stmt.executeUpdate();
+            return affectedRows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new InvalidInputException("Error updating player: " + e.getMessage());
+        }
+    }
     @Override
     public boolean deletePlayer(int playerId) {
         String sql = "DELETE FROM players WHERE player_id = ?";
