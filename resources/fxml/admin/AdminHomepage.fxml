@@ -73,6 +73,18 @@
                                 <Insets left="10.0" />
                             </VBox.margin>
                         </HBox>
+                  <HBox alignment="CENTER" fillHeight="false" prefHeight="97.0" prefWidth="435.0">
+                     <children>
+                        <Button fx:id="logoutButton" mnemonicParsing="false" onAction="#handleLogout" prefHeight="23.0" prefWidth="111.0" style="-fx-background-color: #DD63D3;" text="Logout" textFill="WHITE">
+                           <font>
+                              <Font name="Poppins Bold" size="12.0" />
+                           </font>
+                        </Button>
+                     </children>
+                     <padding>
+                        <Insets top="35.0" />
+                     </padding>
+                  </HBox>
                     </children>
                     <padding>
                         <Insets left="10.0" top="10.0" />

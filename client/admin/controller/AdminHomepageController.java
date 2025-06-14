@@ -11,6 +11,8 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.Objects;
+
 public class AdminHomepageController {
     @FXML
     Button createPlayerButton;
@@ -20,6 +22,8 @@ public class AdminHomepageController {
     Button viewAllPlayersButton;
     @FXML
     Button lobbyTimeButton;
+    @FXML
+    Button logoutButton;
     @FXML
     AnchorPane mainPane;
 
@@ -64,5 +68,34 @@ public class AdminHomepageController {
         stage.setScene(new Scene(root));
         stage.setTitle("Edit Lobby Waiting Time");
         stage.show();
+    }
+    @FXML
+    public void handleLogout() throws IOException {
+        if (logoutButton != null) {
+            logoutButton.setOnMouseClicked(event -> {
+                try {
+                    Stage currentStage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
+                    Parent root = loader.load();
+
+                    Stage playerLoginStage = new Stage();
+                    Scene scene = new Scene(root);
+
+                    scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/styles/Player.css")).toExternalForm());
+
+                    playerLoginStage.setScene(scene);
+                    playerLoginStage.setTitle("What's The Word? - Player Login");
+                    playerLoginStage.setResizable(false);
+                    playerLoginStage.setMinWidth(900);
+                    playerLoginStage.setMinHeight(600);
+                    playerLoginStage.show();
+
+                    currentStage.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            });
+        }
     }
 }
