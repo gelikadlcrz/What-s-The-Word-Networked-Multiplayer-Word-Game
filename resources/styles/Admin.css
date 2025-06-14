@@ -33,6 +33,11 @@
     -fx-font-family: "Poppins Bold";
     -fx-text-fill: #F8F8F8;
 }
+.label2{
+    -fx-font-size: 14px;
+    -fx-font-family: "Poppins Bold";
+    -fx-text-fill: #F8F8F8;
+}
 
 .doneButton{
     -fx-background-color: #DD63D3;

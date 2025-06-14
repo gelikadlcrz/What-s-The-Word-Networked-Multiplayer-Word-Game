@@ -3,10 +3,7 @@ package admin.controller;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
-import javafx.scene.control.TextFormatter;
+import javafx.scene.control.*;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
@@ -21,6 +18,7 @@ public class AdminEditGameDuration {
 
     @FXML private TextField gameDurationTextField;
     @FXML private Button doneButton;
+    @FXML private Label currentLabel;
     private final AdminServiceServant adminServiceServant = new AdminServiceServant();
     private DropShadow dropShadow = new DropShadow(5, 2, 2, Color.web("#3D0BB2"));
 
@@ -37,6 +35,7 @@ public class AdminEditGameDuration {
     private void loadCurrentDuration() {
         int currentDuration = adminServiceServant.getGameRoundDuration();
         gameDurationTextField.setPromptText(String.valueOf(currentDuration));
+        currentLabel.setText("Current: " + currentDuration);
     }
 
     @FXML

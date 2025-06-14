@@ -53,9 +53,9 @@
                                 <Insets />
                             </VBox.margin>
                         </HBox>
-                        <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="46.0" prefWidth="321.0">
+                        <HBox alignment="CENTER_LEFT" fillHeight="false" prefHeight="46.0" prefWidth="386.0">
                             <children>
-                                <Button fx:id="gameDurationButton" mnemonicParsing="false" onAction="#handleEditGameDuration" style="-fx-background-color: #6574F7;" text="Game duration" textFill="WHITE">
+                                <Button fx:id="gameDurationButton" mnemonicParsing="false" onAction="#handleEditGameDuration" prefHeight="23.0" prefWidth="102.0" style="-fx-background-color: #6574F7;" text="Game duration" textFill="WHITE">
                                     <HBox.margin>
                                         <Insets right="10.0" />
                                     </HBox.margin>
@@ -63,11 +63,19 @@
                                         <Font name="Poppins Bold" size="12.0" />
                                     </font>
                                 </Button>
-                                <Button fx:id="lobbyTimeButton" mnemonicParsing="false" onAction="#handleEditLobbyTime" style="-fx-background-color: #6574F7;" text="Lobby time" textFill="WHITE">
+                                <Button fx:id="lobbyTimeButton" mnemonicParsing="false" onAction="#handleEditLobbyTime" prefHeight="23.0" prefWidth="84.0" style="-fx-background-color: #6574F7;" text="Lobby time" textFill="WHITE">
                                     <font>
                                         <Font name="Poppins Bold" size="12.0" />
                                     </font>
+                           <HBox.margin>
+                              <Insets right="10.0" />
+                           </HBox.margin>
                                 </Button>
+                        <Button fx:id="resetButton" mnemonicParsing="false" onAction="#handleResetSettings" prefHeight="23.0" prefWidth="130.0" style="-fx-background-color: #6574F7;" text="Reset Game Settings" textFill="WHITE">
+                           <font>
+                              <Font name="Poppins Bold" size="12.0" />
+                           </font>
+                        </Button>
                             </children>
                             <VBox.margin>
                                 <Insets left="10.0" />
