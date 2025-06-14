@@ -6,9 +6,11 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import servant.AdminServiceServant;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -25,7 +27,12 @@ public class AdminHomepageController {
     @FXML
     Button logoutButton;
     @FXML
+    Button resetButton;
+    @FXML
     AnchorPane mainPane;
+
+    private final AdminServiceServant adminServiceServant = new AdminServiceServant();
+
 
     public void initialize(){
         viewAllPlayersButton.setOnAction(actionEvent -> {
@@ -97,5 +104,21 @@ public class AdminHomepageController {
                 }
             });
         }
+    }
+    @FXML
+    public void handleResetSettings(){
+        if(adminServiceServant.resetGameSettings()){
+            showAlert(Alert.AlertType.INFORMATION, "Success!", "Game Settings successfully reset");
+        }else{
+            showAlert(Alert.AlertType.ERROR, "Error!", "An error occured while attempting to reset game settings");
+
+        }
+    }
+    private void showAlert(Alert.AlertType type, String title, String message) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }

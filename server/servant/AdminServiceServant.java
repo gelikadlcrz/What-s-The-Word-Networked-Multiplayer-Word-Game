@@ -225,6 +225,28 @@ public class AdminServiceServant extends AdminServicePOA {
     public int getGameRoundDuration() {
         return database.getLatestGameRoundDuration();
     }
+    public boolean resetGameSettings() {
+        String sql = "SELECT game_round_duration, waiting_duration FROM game_settings WHERE settings_id = 1";
+
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+
+            if (rs.next()) {
+                int defaultRoundDuration = rs.getInt("game_round_duration");
+                int defaultWaitingDuration = rs.getInt("waiting_duration");
+
+                // Insert new settings record with the default values
+                return insertGameSettings(defaultRoundDuration, defaultWaitingDuration);
+            } else {
+                // Handle case where default settings (id=1) don't exist
+                System.err.println("Default game settings (settings_id=1) not found!");
+                return false;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
 
     @Override
     public GameModel[] getGameHistory() {
