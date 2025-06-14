@@ -46,7 +46,6 @@ public class AdminServiceServant extends AdminServicePOA {
 
     @Override
     public boolean logoutAdmin(int admin_id) {
-        //TODO
         return true;
     }
 
