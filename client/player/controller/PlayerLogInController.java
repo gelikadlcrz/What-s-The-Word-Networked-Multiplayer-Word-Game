@@ -1,5 +1,7 @@
 package player.controller;
 
+import admin.controller.AdminHomepageController;
+import admin.controller.AdminLogInController;
 import application.WhatsTheWordApplication;
 import common.exceptions.IsLoggedInException;
 import common.model.player.PlayerModel;
@@ -107,7 +109,8 @@ public class PlayerLogInController {
             Stage currentStage = (Stage) toAdminLoginButton.getScene().getWindow();
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminLogIn.fxml"));
             Parent root = loader.load();
-
+            AdminLogInController controller = loader.getController();
+            controller.setApplication(this.application);
             Stage stage = new Stage();
             Scene scene = new Scene(root);
             scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("/styles/Admin.css")).toExternalForm()); // using player css for background

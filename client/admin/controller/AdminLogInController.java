@@ -1,5 +1,6 @@
 package admin.controller;
 
+import application.WhatsTheWordApplication;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -26,7 +27,7 @@ public class AdminLogInController {
     public Button loginButton;
     @FXML public ImageView backButton;
     private AdminServiceServant adminServiceServant = new AdminServiceServant();
-
+    private WhatsTheWordApplication application;
     @FXML
     public void initialize() {
         if (backButton != null) {
@@ -55,6 +56,9 @@ public class AdminLogInController {
                 }
             });
         }
+    }
+    public void setApplication(WhatsTheWordApplication application){
+        this.application = application;
     }
 
     public void handleLogin(ActionEvent actionEvent) {
@@ -92,6 +96,8 @@ public class AdminLogInController {
             // Load admin homepage
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/admin/AdminHomepage.fxml"));
             Parent root = loader.load();
+            AdminHomepageController controller = loader.getController();
+            controller.setApplication(this.application);
 
 //            //Pass admin data to homepage controller, not sure yet if needed, maybe for logging?
 //            AdminHomepageController homepageController = loader.getController();

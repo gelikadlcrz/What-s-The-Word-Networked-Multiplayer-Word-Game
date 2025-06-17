@@ -1,5 +1,6 @@
 package admin.controller;
 
+import application.WhatsTheWordApplication;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -10,6 +11,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.layout.AnchorPane;
 import javafx.stage.Stage;
+import player.controller.PlayerLogInController;
 import servant.AdminServiceServant;
 
 import java.io.IOException;
@@ -32,8 +34,7 @@ public class AdminHomepageController {
     AnchorPane mainPane;
 
     private final AdminServiceServant adminServiceServant = new AdminServiceServant();
-
-
+    WhatsTheWordApplication application;
     public void initialize(){
         viewAllPlayersButton.setOnAction(actionEvent -> {
             try {
@@ -43,6 +44,9 @@ public class AdminHomepageController {
                 e.printStackTrace();
             }
         });
+    }
+    public void setApplication(WhatsTheWordApplication application){
+        this.application = application;
     }
 
     @FXML
@@ -85,7 +89,8 @@ public class AdminHomepageController {
 
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/player/PlayerLogIn.fxml"));
                     Parent root = loader.load();
-
+                    PlayerLogInController controller= loader.getController();
+                    controller.setApplication(this.application);
                     Stage playerLoginStage = new Stage();
                     Scene scene = new Scene(root);
 
