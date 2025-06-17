@@ -16,7 +16,9 @@ import servant.AdminServiceServant;
 import servant.GameServiceServant;
 import servant.PlayerServiceServant;
 
-// orbd -ORBInitialPort 900 -ORBInitialHost localhost
+// 1. add to program arguments
+// 2. run in terminal
+// orbd -ORBInitialPort 1134 -ORBInitialHost <SERVER IP>
 public class WhatsTheWordServer {
 
     public static void main(String[] args) {

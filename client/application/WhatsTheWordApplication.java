@@ -39,9 +39,9 @@ import player.controller.PlayerLobbyController;
 import player.controller.PlayerLogInController;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Properties;
 
-// TODO Executable class too bloated, should be fine for now
 public class WhatsTheWordApplication extends Application {
 
     // ORB-related
@@ -77,14 +77,22 @@ public class WhatsTheWordApplication extends Application {
         } catch (Exception e) {
             System.err.println("Error during ORB initialization:" + e.getMessage());
             e.printStackTrace();
-            throw e;
+
+            Platform.runLater(() -> {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Connection Error");
+                alert.setHeaderText("Failed to Connect to Server");
+                alert.setContentText("Could not initialize connection to the game server.\nPlease ensure the server is running and you have network connectivity.\n\nDetails: " + e.getMessage());
+                alert.showAndWait();
+                Platform.exit();
+            });
         }
     }
 
     public void initializeORBAndServices() throws InvalidName, AdapterInactive, WrongPolicy, ServantNotActive, org.omg.CosNaming.NamingContextPackage.InvalidName, CannotProceed, NotFound {
         Properties props = new Properties();
-        props.put("org.omg.CORBA.ORBInitialPort", "900");
-        props.put("org.omg.CORBA.ORBInitialHost", "localhost");
+        props.put("org.omg.CORBA.ORBInitialPort", "1134"); // port
+        props.put("org.omg.CORBA.ORBInitialHost", "192.168.1.103"); // server ip
 
         orb = ORB.init(new String[]{}, props);
 
